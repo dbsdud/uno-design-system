@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { contrastFailures, demoFailures, entryFailures, linkFailures, overrideFailures, projectCss, rawValueFailures, trendFailures } from "./check";
+import { textContrast, contrastFailures, demoFailures, entryFailures, linkFailures, overrideFailures, projectCss, rawValueFailures, trendFailures } from "./check";
 
 const css = await Bun.file(new URL("../tokens/uno.css", import.meta.url)).text();
 
@@ -145,4 +145,10 @@ test("트렌드: 빠진 항목, 잘못된 날짜와 출처를 잡는다", () => 
   expect(f("https://example.com/a", "a.md")).toEqual(["a.md: '출처'에 https 링크 필요"]);
   expect(f("## 출처", "## 참고")).toEqual(["a.md: '출처'에 https 링크 필요"]);
   expect(f("## 판단 이유\n내용", "## 판단 이유\n")).toEqual(["a.md: '판단 이유' 내용 없음"]);
+});
+
+test("색상표의 대비는 가장 낮은 바탕의 값을 버림해서 보여 준다", () => {
+  const same = css.replace(/--uno-warning: [^;]+;/, "--uno-warning: oklch(0.5 0 0);");
+  expect(textContrast(same, "--uno-warning")!.light).toBe("5.6"); // 흰 바탕이면 6.0
+  expect(textContrast(css, "--uno-line")).toBeUndefined();
 });
