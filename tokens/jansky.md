@@ -34,6 +34,15 @@
 - 여기서 `--accent`는 강조색이다. bloghub의 `--accent`는 연한 바탕이라 뜻이 다르다
 - 상승·하락 색(`--up`, `--down`, `--flat`)과 띠의 반투명 바탕(`--*-bg`)은 자료와 지도 위 표시를 위한 색이라 유지한다. 단 `rules/basics.md` B1과 B5는 지켜야 한다
 
+## 영역별 크기
+
+| 영역 | 크기 |
+|---|---|
+| 하단 바, 속보 띠, 증시 띠 | compact: `data-density="compact"` |
+| 지역 창, 라이브 창 | 보통 |
+
+하단 바의 `min-height: 40px`와 `44px`, 직접 적은 여백은 `--uno-control-*`로 바꾼다. 띠의 높이(`--band-h`)는 그대로 둔다. 이 대응표를 쓰는 화면은 너비 639px 이하에서도 터치 화면처럼 다루므로, S10의 `(pointer: coarse)` 조건에 `(max-width: 639px)`를 더한다.
+
 ## 맞춰야 할 점
 
 - 글자 크기가 10px, 11px인 곳은 `rules/basics.md` B7에 따라 `--uno-size-xs` 이상으로 올린다

@@ -34,6 +34,12 @@ const cases = [
     prompt: 'uno-design 사전에서 "패럴랙스"를 찾아줘',
     pass: (t: string) => t.includes("등록되지 않"),
   },
+  {
+    name: "compact",
+    cwd: `${workspace}/jansky`,
+    prompt: "정보가 많은 지도 하단 바의 버튼 높이와 글자 크기를 uno-design 기준으로 정해줘. 마우스와 터치 기기를 나눠서 알려줘",
+    pass: (t: string) => ['data-density="compact"', "32px", "36px", "44px", "13px"].every((x) => t.includes(x)),
+  },
 ];
 
 const hash = async (path: string) => Bun.hash(await Bun.file(path).arrayBuffer());
