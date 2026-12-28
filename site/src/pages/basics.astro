@@ -1,0 +1,104 @@
+---
+import css from "../../../tokens/uno.css?raw";
+import { Button } from "../../../components/button";
+import Base from "../layouts/Base.astro";
+/** 값은 원본에서 읽고 쓰임만 여기 적는다. 원본에 값이 늘었는데 쓰임이 없으면 빌드를 멈춘다 */
+const read = (group: string, uses: Record<string, string>) => {
+  const found = [...css.matchAll(new RegExp(`--uno-${group}-([\\w-]+): ([^;]+);`, "g"))].map(([, name, value]) => ({ name: `--uno-${group}-${name}`, key: name!, value: value!, use: uses[name!]! }));
+  const missing = [...found.filter((t) => !t.use).map((t) => t.key), ...Object.keys(uses).filter((key) => !found.some((t) => t.key === key))];
+  if (missing.length) throw new Error(`쓰임이 없거나 원본에 없는 값: ${group} ${missing}`);
+  return found;
+};
+const px = (value: string) => (value.endsWith("rem") ? `${parseFloat(value) * 16}px` : value);
+const sizes = read("size", { xs: "꼬리말, 값 이름", sm: "보조 설명, 버튼", md: "본문", lg: "소개하는 화면의 본문", xl: "묶음 제목", "2xl": "휴대폰의 화면 제목", "3xl": "넓은 화면의 제목" });
+const leadings = read("leading", { tight: "제목", normal: "짧은 글, 목록", read: "길게 읽는 글" });
+const spaces = read("space", { 1: "아이콘과 글자", 2: "버튼 사이", 3: "목록 줄의 위아래", 4: "카드 안쪽, 화면 가장자리", 6: "카드 사이", 8: "읽는 화면의 묶음 사이", 12: "소개하는 화면의 묶음 사이", 16: "화면 맨 아래" });
+const radii = read("radius", { sm: "버튼", md: "입력란, 메뉴", lg: "카드, 창", full: "칩, 스위치" });
+const shadows = read("shadow", { sm: "살짝 떠 있는 조각", lg: "메뉴, 창" });
+const times = read("time", { press: "눌림, 체크, 색 변화", small: "메뉴, 툴팁, 토스트", "small-out": "닫힘", panel: "모달, 바텀 시트", "panel-out": "닫힘", screen: "화면 전체", "screen-out": "닫힘" });
+const moves = times.filter((t) => !t.key.endsWith("-out")).map((t) => ({ ...t, out: times.find((o) => o.key === `${t.key}-out`) ?? t }));
+const eases = read("ease", { out: "나타나고 사라질 때", "in-out": "화면 안에서 자리를 옮길 때" });
+---
+<Base title="기초" description="글자, 간격, 모서리, 그림자, 움직임의 값을 눈으로 견주어 보는 곳">
+  <h1>기초</h1>
+  <p class="lead">화면을 이루는 값이에요. 새 숫자를 만들지 말고 여기서 골라요.</p>
+
+  <section>
+    <h2>글자</h2>
+    <ul class="rows">
+      {sizes.map((t) => <li><span class="sample" style={`font-size: var(${t.name})`}>다람쥐 헌 쳇바퀴</span><div><strong>{t.use}</strong><code>{t.name} · {px(t.value)}</code></div></li>)}
+    </ul>
+    <h3>줄 높이</h3>
+    <ul class="grid">
+      {leadings.map((t) => <li><p class="read" style={`line-height: var(${t.name})`}>줄 사이가 좁으면 제목이 한 덩어리로 보이고, 넓으면 긴 글을 읽을 때 다음 줄을 쉽게 찾아요.</p><strong>{t.use}</strong><code>{t.name} · {t.value}</code></li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>간격</h2>
+    <ul class="rows">
+      {spaces.map((t) => <li><span class="gap" style={`--gap: var(${t.name})`}><i /><i /></span><div><strong>{t.use}</strong><code>{t.name} · {px(t.value)}</code></div></li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>모서리</h2>
+    <ul class="grid">
+      {radii.map((t) => <li><span class="shape" style={`border-radius: var(${t.name})`} /><strong>{t.use}</strong><code>{t.name} · {t.key === "full" ? "끝까지" : t.value}</code></li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>그림자</h2>
+    <ul class="grid">
+      {shadows.map((t) => <li><span class="shape plain" style={`box-shadow: var(${t.name})`} /><strong>{t.use}</strong><code>{t.name}</code></li>)}
+    </ul>
+  </section>
+
+  <section class="motion">
+    <h2>움직임</h2>
+    <p>한 번 누르면 열리는 시간으로, 다시 누르면 닫히는 시간으로 움직여요. 닫힘이 더 짧아요.</p>
+    <Button variant="primary">움직여 보기</Button>
+    <ul class="rows">
+      {moves.map((t) => <li><span class="track" style={`--in: var(${t.name}); --out: var(${t.out.name}); --ease: var(--uno-ease-out)`}><i data-ball /></span><div><strong>{t.use}</strong><code>{t.name} · {t.value}{t.out.value !== t.value && ` → ${t.out.value}`}</code></div></li>)}
+    </ul>
+    <h3>속도 변화</h3>
+    <p>차이가 보이도록 1초로 늘려 보여 줘요.</p>
+    <ul class="rows">
+      {eases.map((t) => <li><span class="track" style={`--in: 1s; --out: 1s; --ease: var(${t.name})`}><i data-ball /></span><div><strong>{t.use}</strong><code>{t.name}</code></div></li>)}
+    </ul>
+  </section>
+</Base>
+<script>
+  const motion = document.querySelector<HTMLElement>(".motion")!;
+  motion.querySelector("button")!.addEventListener("click", () => motion.toggleAttribute("data-on"));
+</script>
+<style>
+  .lead, section p { color: var(--uno-text-muted); }
+  h2 { margin: var(--uno-space-12) 0 var(--uno-space-4); font-size: var(--uno-size-xl); line-height: var(--uno-leading-tight); }
+  h3 { margin: var(--uno-space-8) 0 var(--uno-space-3); font-size: var(--uno-size-md); }
+  section p { margin: 0 0 var(--uno-space-4); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  strong, code { display: block; }
+  strong { font-size: var(--uno-size-sm); }
+  code { color: var(--uno-text-muted); font-size: var(--uno-size-xs); }
+  .rows li { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: var(--uno-space-2) var(--uno-space-6); align-items: center; padding: var(--uno-space-3) 0; border-top: 1px solid var(--uno-line); }
+  .sample { line-height: var(--uno-leading-tight); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: var(--uno-space-6) var(--uno-space-4); }
+  .grid:has(.shape) { grid-template-columns: repeat(auto-fill, minmax(min(13rem, calc(50% - var(--uno-space-2))), 1fr)); }
+  .grid .read { margin-bottom: var(--uno-space-3); color: var(--uno-text); }
+  .gap { display: flex; gap: var(--gap); }
+  .gap i { width: 32px; height: 32px; border-radius: var(--uno-radius-sm); background: var(--uno-brand); }
+  .shape { display: block; height: 88px; margin-bottom: var(--uno-space-3); border: 1px solid var(--uno-brand-text); background: var(--uno-selected); }
+  .shape.plain { border-color: var(--uno-line); border-radius: var(--uno-radius-lg); background: var(--uno-surface); }
+  .motion ul { margin-top: var(--uno-space-6); }
+  .track { container-type: inline-size; display: block; height: 32px; border-radius: var(--uno-radius-full); background: var(--uno-line); }
+  .track i { display: block; width: 32px; height: 32px; border-radius: var(--uno-radius-full); background: var(--uno-brand); transition: transform var(--out) var(--ease); }
+  .motion[data-on] .track i { transform: translateX(calc(100cqw - 100%)); transition-duration: var(--in); }
+  @media (max-width: 40rem) { .rows li { grid-template-columns: minmax(0, 1fr); } }
+  /* 움직임을 줄이면 자리를 옮기지 않고 같은 시간 동안 흐려진다 */
+  @media (prefers-reduced-motion: reduce) {
+    .track i { transition-property: opacity; }
+    .motion[data-on] .track i { transform: none; opacity: 0.3; }
+  }
+</style>

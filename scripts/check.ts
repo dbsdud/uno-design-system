@@ -58,14 +58,26 @@ function luminance(vars: Record<string, string>, name: string, mode: Mode): numb
   );
 }
 
+function ratio(vars: Record<string, string>, foreground: string, background: string, mode: Mode): number {
+  const [x, y] = [luminance(vars, foreground, mode), luminance(vars, background, mode)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** 색상표에 보여 줄 글자 대비. 놓일 수 있는 바탕 중 가장 낮은 값을 고르고, 기준을 넘긴 것처럼 보이지 않게 버림한다 */
+export function textContrast(css: string, name: string): Record<Mode, string> | undefined {
+  const pairs = PAIRS.filter(([foreground, , min]) => foreground === name && min === 4.5);
+  if (!pairs.length) return;
+  const vars = declarations(css);
+  const lowest = (mode: Mode) => (Math.floor(Math.min(...pairs.map(([f, b]) => ratio(vars, f, b, mode))) * 10) / 10).toFixed(1);
+  return { light: lowest("light"), dark: lowest("dark") };
+}
+
 export function contrastFailures(css: string, overrideCss = ""): string[] {
   const vars = { ...declarations(css), ...declarations(overrideCss) };
   return (["light", "dark"] as const).flatMap((mode) =>
     PAIRS.flatMap(([foreground, background, min]) => {
-      const x = luminance(vars, foreground, mode);
-      const y = luminance(vars, background, mode);
-      const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-      return ratio < min ? [`${mode} ${foreground}/${background} ${ratio.toFixed(2)}`] : [];
+      const value = ratio(vars, foreground, background, mode);
+      return value < min ? [`${mode} ${foreground}/${background} ${value.toFixed(2)}`] : [];
     }),
   );
 }

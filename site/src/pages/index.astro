@@ -1,10 +1,14 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import { thumbs } from "../thumbs";
 const entries = await getCollection("dictionary");
 const order = ["입력·선택", "반응 버튼", "띄우는 창·알림", "배치·이동", "상태 표시", "기다림·진행", "움직임"];
 const groups = order.map((name) => ({ name, items: entries.filter((e) => e.data.group === name).sort((a, b) => a.data.name.localeCompare(b.data.name, "ko")) }));
 if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("목록에 없는 분류가 있음");
+const ids = entries.map((e) => e.id);
+const missing = [...ids.filter((id) => !thumbs[id]), ...Object.keys(thumbs).filter((id) => !ids.includes(id))];
+if (missing.length) throw new Error(`미리보기가 없거나 사전에 없는 그림: ${missing}`);
 ---
 <Base title="사전">
   <h1>무엇을 찾으세요?</h1>
@@ -21,7 +25,7 @@ if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("�
       <ul>
         {items.map(({ id, data }) => (
           <li data-entry={JSON.stringify({ name: data.name, en: data.en, aliases: data.aliases, looks: data.looks })}>
-            <a href={`/dictionary/${id}/`}><strong>{data.name}</strong> <span lang="en">{data.en}</span><small>{data.looks}</small></a>
+            <a href={`/dictionary/${id}/`}><svg class="thumb" viewBox="0 0 160 100" aria-hidden="true" set:html={thumbs[id]} /><strong>{data.name}</strong> <span lang="en">{data.en}</span><small>{data.looks}</small></a>
           </li>
         ))}
       </ul>
@@ -60,10 +64,11 @@ if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("�
   input::placeholder { color: var(--uno-text-muted); opacity: 1; }
   .none:not(:empty) { margin: var(--uno-space-8) 0 var(--uno-space-3); }
   .clear { min-height: var(--uno-touch); padding: 0 var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: inherit; font: 600 var(--uno-size-sm) var(--uno-font); cursor: pointer; }
-  h2 { margin: var(--uno-space-8) 0 var(--uno-space-2); color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
-  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); column-gap: var(--uno-space-6); margin: 0; padding: 0; list-style: none; }
-  li a { display: block; padding: var(--uno-space-3) 0; border-top: 1px solid var(--uno-line); color: var(--uno-text); text-decoration: none; }
+  h2 { margin: var(--uno-space-12) 0 var(--uno-space-4); font-size: var(--uno-size-xl); line-height: var(--uno-leading-tight); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, calc(50% - var(--uno-space-2))), 1fr)); gap: var(--uno-space-6) var(--uno-space-4); margin: 0; padding: 0; list-style: none; }
+  .thumb { margin-bottom: var(--uno-space-2); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-lg); background: var(--uno-surface); transition: border-color var(--uno-time-press); }
+  li a { display: block; color: var(--uno-text); text-decoration: none; }
   li span { color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
   small { display: block; color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
-  @media (hover: hover) { li a:hover strong { color: var(--uno-brand-text); } }
+  @media (hover: hover) { li a:hover strong { color: var(--uno-brand-text); } li a:hover .thumb { border-color: var(--uno-brand-text); } }
 </style>
