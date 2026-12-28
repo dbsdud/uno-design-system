@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "site": "astro dev --root site --open",
+    "build": "bun --bun astro build --root site",
     "test": "bun test",
     "check": "bun scripts/check.ts",
     "typecheck": "tsc --noEmit",

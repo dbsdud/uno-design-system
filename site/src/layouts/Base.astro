@@ -1,7 +1,7 @@
 ---
 import "../../../tokens/uno.css";
 import "./base.css";
-const { title } = Astro.props;
+const { title, description = "화면 요소와 움직임을 직접 눌러 보고 골라 쓰는 사전" } = Astro.props;
 const nav = [["/", "사전"], ["/colors/", "색상표"]];
 ---
 <!doctype html>
@@ -10,6 +10,8 @@ const nav = [["/", "사전"], ["/colors/", "색상표"]];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="data:," />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{title} · uno 디자인 시스템</title>
     <script is:inline>
       const saved = localStorage.getItem("theme");

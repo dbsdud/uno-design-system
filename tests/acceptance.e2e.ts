@@ -71,3 +71,12 @@ test("AC3 Tailwind 없는 Next.js에 복사한 부품이 추가 설정 없이 �
   }
   expect(errors).toEqual([]);
 });
+
+// 이슈 #12의 AC2. 공개 주소와 자동 갱신(AC1, AC3)은 실제 주소에서 확인한다
+test("없는 주소를 열면 안내와 사전으로 가는 링크가 보인다", async ({ page }) => {
+  const response = await page.goto("/dictionary/no-such-entry/");
+  expect(response!.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("페이지를 찾지 못했어요");
+  await page.getByRole("link", { name: "사전에서 찾아보기" }).click();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+});
