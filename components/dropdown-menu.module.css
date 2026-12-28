@@ -1,0 +1,50 @@
+.anchor { display: inline-block; }
+.menu {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  min-width: 10rem;
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - 1rem);
+  margin: 0;
+  padding: var(--uno-space-1);
+  border: 1px solid var(--uno-line);
+  border-radius: var(--uno-radius-md);
+  background: var(--uno-surface);
+  color: var(--uno-text);
+  box-shadow: var(--uno-shadow-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--uno-time-small-out) var(--uno-ease-out), transform var(--uno-time-small-out) var(--uno-ease-out), display var(--uno-time-small-out) allow-discrete, overlay var(--uno-time-small-out) allow-discrete;
+}
+.menu:popover-open { opacity: 1; transform: none; transition-duration: var(--uno-time-small); }
+@starting-style { .menu:popover-open { opacity: 0; transform: scale(0.96); } }
+
+.menu button {
+  display: block;
+  width: 100%;
+  min-height: var(--uno-control-height);
+  padding: 0 var(--uno-space-3);
+  border: 0;
+  border-radius: var(--uno-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: var(--uno-control-size)/var(--uno-leading-tight) var(--uno-font);
+  text-align: left;
+  cursor: pointer;
+}
+.menu button:focus { outline: none; background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
+.menu button:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: -2px; }
+.menu button[aria-disabled="true"] { color: var(--uno-text-muted); cursor: not-allowed; }
+.menu button[data-danger] { color: var(--uno-danger); }
+.menu button:not([data-danger]) + [data-danger] { position: relative; margin-top: calc(var(--uno-space-2) + 1px); }
+.menu button:not([data-danger]) + [data-danger]::before { content: ""; position: absolute; inset: calc(-1 * var(--uno-space-1) - 1px) 0 auto; height: 1px; background: var(--uno-line); }
+@media (hover: hover) { .menu button:hover { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); } }
+@media (pointer: coarse) { .menu button { min-height: var(--uno-touch); } }
+@media (prefers-contrast: more) { .menu { border-color: var(--uno-text); } }
+@media (prefers-reduced-motion: reduce) {
+  .menu { transform: none; }
+  @starting-style { .menu:popover-open { transform: none; } }
+}

@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "../../../components/bottom-sheet";
 import { Button } from "../../../components/button";
 import { Card } from "../../../components/card";
+import { DropdownMenu } from "../../../components/dropdown-menu";
 import { EmptyState } from "../../../components/empty-state";
 import { Modal } from "../../../components/modal";
 import { Skeleton } from "../../../components/skeleton";
+import { Tabs } from "../../../components/tabs";
 import { TextField } from "../../../components/text-field";
+import { toast, Toaster } from "../../../components/toast";
 import s from "./demos.module.css";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -137,6 +140,49 @@ export function Cards() {
     <div className={s.cards}>
       <Card title="바텀 시트" href="/dictionary/bottom-sheet/"><p>카드 전체를 누를 수 있어요.</p></Card>
       <Card title="이번 주 방문"><p>1,284명 · 누를 수 없는 카드예요.</p></Card>
+    </div>
+  );
+}
+
+export function Menus() {
+  const [done, setDone] = useState("");
+  return (
+    <div className={s.stack}>
+      <DropdownMenu
+        label="더 보기"
+        items={[
+          { label: "이름 바꾸기", onSelect: () => setDone("이름 바꾸기") },
+          { label: "복사하기", onSelect: () => setDone("복사하기") },
+          { label: "공유하기", onSelect: () => setDone("공유하기"), disabled: true },
+          { label: "삭제", onSelect: () => setDone("삭제"), danger: true },
+        ]}
+      />
+      <p className={s.note}>{done ? `고른 일: ${done}` : "공유하기는 지금 쓸 수 없는 항목이에요."}</p>
+    </div>
+  );
+}
+
+export function TabsDemo() {
+  return (
+    <Tabs
+      label="쇼핑"
+      tabs={[
+        { id: "home", label: "홈", content: "오늘 새로 들어온 물건이에요." },
+        { id: "wish", label: "찜", content: "찜한 물건 4개가 있어요." },
+        { id: "orders", label: "주문 내역", content: "배송 중인 물건이 1개 있어요." },
+        { id: "me", label: "마이", content: "주소와 결제 방법을 바꿀 수 있어요." },
+      ]}
+    />
+  );
+}
+
+export function Toasts() {
+  const count = useRef(0);
+  return (
+    <div className={s.stack}>
+      <Button variant="primary" onClick={() => toast(`${++count.current}번째 글을 저장했어요`)}>저장하기</Button>
+      <p className={s.note}>연달아 눌러도 쌓이지 않고 마지막 것만 남아요.</p>
+      <Toaster />
     </div>
   );
 }

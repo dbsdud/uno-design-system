@@ -19,3 +19,6 @@ h1 { margin: 0; font-size: var(--uno-size-2xl); line-height: var(--uno-leading-t
   .top a, .theme select { min-height: var(--uno-touch); min-width: var(--uno-touch); }
   .theme select { font-size: var(--uno-size-md); }
 }
+
+/* 공유 요소 전환 시연: 사진만 이어서 움직인다 */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--shared-time, var(--uno-time-screen)); animation-timing-function: var(--uno-ease-in-out); }

@@ -73,12 +73,13 @@ export function entryFailures(files: Record<string, string>): string[] {
     }
     for (const section of SECTIONS) {
       const content = body.split(/^## /m).find((part) => part.startsWith(`${section}\n`))?.slice(section.length).trim();
-      if (!content) failures.push(`${file}: '${section}' 내용 없음`);
+      if (!/[\p{L}\p{N}]/u.test(content ?? "")) failures.push(`${file}: '${section}' 내용 없음`);
     }
     for (const name of new Set([meta.name, ...(Array.isArray(meta.aliases) ? meta.aliases : [])].map(String))) {
-      const owner = owners.get(name);
-      if (owner) failures.push(`${file}: '${name}'가 ${owner}와 겹침`);
-      else owners.set(name, file);
+      const key = name.replace(/\s+/g, ""); // 검색이 띄어쓰기를 무시하므로 여기서도 같은 이름으로 본다
+      const owner = owners.get(key);
+      if (owner && owner !== file) failures.push(`${file}: '${name}'가 ${owner}와 겹침`);
+      else owners.set(key, file);
     }
   }
   return failures;
@@ -90,6 +91,22 @@ export function linkFailures(files: Record<string, string>, exists: (path: strin
       .map((m) => m[1]!)
       .filter((link) => !/^[a-z]+:/i.test(link) && !exists(posix.join(posix.dirname(file), link)))
       .map((link) => `${file}: ${link} 없음`),
+  );
+}
+
+/** 시연 목록(site/src/demos/index.ts)의 id를 사전과 견준다 */
+export function demoFailures(ids: string[], index: string): string[] {
+  const demos = [...index.matchAll(/^ {2}"?([a-z][\w-]*)"?: /gm)].map((m) => m[1]!);
+  return [
+    ...ids.filter((id) => !demos.includes(id)).map((id) => `${id}: 시연 없음`),
+    ...demos.filter((id) => !ids.includes(id)).map((id) => `${id}: 사전에 없는 시연`),
+  ];
+}
+
+/** 부품 CSS에 직접 적은 색과 시간. 되풀이하는 움직임(animation)은 사전 항목의 시간을 따르므로 뺀다 */
+export function rawValueFailures(files: Record<string, string>): string[] {
+  return Object.entries(files).flatMap(([file, css]) =>
+    [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/animation\s*:[^;}]*/g, "").matchAll(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lch|lab)\(|(?<![-\w])(?:white|black|[\d.]+m?s)(?![-\w])/gi)].map((m) => `${file}: ${m[0]}`),
   );
 }
 
@@ -120,6 +137,8 @@ if (import.meta.main) {
       [...overrideFailures(projectCss(text)), ...contrastFailures(css, projectCss(text))].map((f) => `${file}: ${f}`),
     ),
     ...entryFailures(entries),
+    ...demoFailures(Object.keys(entries).map((p) => posix.basename(p, ".md")), await Bun.file(`${root}site/src/demos/index.ts`).text()),
+    ...rawValueFailures(await read("components/*.css")),
     ...linkFailures({ ...entries, ...projects, ...(await read("rules/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
   ];
   failures.forEach((f) => console.error(f));
