@@ -11,6 +11,7 @@ if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("�
   <p class="lead">이름을 몰라도 돼요. 생김새나 움직임을 적어 보세요.</p>
   <search>
     <input type="search" aria-label="사전 검색" placeholder="예: 아래에서 올라오는 창" autocomplete="off" spellcheck="false" />
+    <button class="empty" type="button" aria-label="검색어 비우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
   </search>
   <div class="none" role="status"></div>
   <button class="clear" type="button" hidden>검색어 지우기</button>
@@ -32,6 +33,7 @@ if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("�
   const input = document.querySelector<HTMLInputElement>("input[type=search]")!;
   const none = document.querySelector<HTMLElement>(".none")!;
   const clear = document.querySelector<HTMLButtonElement>(".clear")!;
+  const wipe = document.querySelector<HTMLButtonElement>(".empty")!;
   const items = [...document.querySelectorAll<HTMLElement>("[data-entry]")].map((el) => ({ el, entry: JSON.parse(el.dataset.entry!) }));
   const update = () => {
     for (const { el, entry } of items) el.hidden = !matches(input.value, entry);
@@ -39,16 +41,22 @@ if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("�
     const empty = items.every(({ el }) => el.hidden);
     none.textContent = empty ? `‘${input.value.trim()}’에 맞는 항목을 찾지 못했어요. 더 짧은 낱말로 찾아보세요.` : "";
     clear.hidden = !empty;
+    wipe.hidden = !input.value;
     history.replaceState(null, "", input.value ? `?q=${encodeURIComponent(input.value)}` : location.pathname); // 항목에서 뒤로 와도 검색이 남는다
   };
   input.value = new URLSearchParams(location.search).get("q") ?? "";
   if (input.value) update();
   input.addEventListener("input", update);
-  clear.addEventListener("click", () => { input.value = ""; update(); input.focus(); });
+  for (const button of [clear, wipe]) button.addEventListener("click", () => { input.value = ""; update(); input.focus(); });
 </script>
 <style>
   .lead { margin: var(--uno-space-2) 0 var(--uno-space-6); color: var(--uno-text-muted); }
-  input { box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 var(--uno-space-4); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: inherit; font: var(--uno-size-lg) var(--uno-font); }
+  search { position: relative; display: block; }
+  .empty { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: var(--uno-touch); height: var(--uno-touch); padding: 0; border: 0; border-radius: var(--uno-radius-md); background: transparent; color: var(--uno-text-muted); cursor: pointer; }
+  .empty[hidden] { display: none; }
+  .empty svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  input::-webkit-search-cancel-button { display: none; } /* 브라우저마다 다르게 생겨 직접 만든 버튼을 쓴다 */
+  input { appearance: none; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 0 var(--uno-space-12) 0 var(--uno-space-4); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: inherit; font: var(--uno-size-lg) var(--uno-font); }
   input::placeholder { color: var(--uno-text-muted); opacity: 1; }
   .none:not(:empty) { margin: var(--uno-space-8) 0 var(--uno-space-3); }
   .clear { min-height: var(--uno-touch); padding: 0 var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: inherit; font: 600 var(--uno-size-sm) var(--uno-font); cursor: pointer; }

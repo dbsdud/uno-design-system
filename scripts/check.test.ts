@@ -12,6 +12,11 @@ test("밝은 대표색에 흰 글자를 얹으면 잡는다", () => {
   expect(f.some((x) => x.includes("--uno-on-brand/--uno-brand"))).toBe(true);
 });
 
+test("섞어 만든 바탕 위의 글자도 계산한다", () => {
+  const f = contrastFailures(css.replace("var(--uno-brand-text) 12%", "var(--uno-brand-text) 60%"));
+  expect(f.some((x) => x.includes("--uno-brand-text/--uno-selected"))).toBe(true);
+});
+
 test("해석할 수 없는 색은 통과시키지 않고 오류를 낸다", () => {
   expect(() => contrastFailures(css, ":root{--uno-brand:tomato}")).toThrow("--uno-brand");
 });

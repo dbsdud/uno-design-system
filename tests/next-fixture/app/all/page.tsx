@@ -8,11 +8,12 @@ import { EmptyState } from "../../uno/components/empty-state";
 import { Modal } from "../../uno/components/modal";
 import { Select } from "../../uno/components/select";
 import { Skeleton } from "../../uno/components/skeleton";
+import { Slider } from "../../uno/components/slider";
 import { Tabs } from "../../uno/components/tabs";
 import { TextField } from "../../uno/components/text-field";
 import { toast, Toaster } from "../../uno/components/toast";
 
-/** 11종을 모두 불러오고, 예시 페이지에 없는 조합(시트 안의 확인 창, 줄어드는 탭)을 시험한다 */
+/** 12종을 모두 불러오고, 예시 페이지에 없는 조합(시트 안의 확인 창, 줄어드는 탭)을 시험한다 */
 export default function All() {
   const [sheet, setSheet] = useState(false);
   const [modal, setModal] = useState(false);
@@ -25,6 +26,7 @@ export default function All() {
       <Tabs label="예" tabs={tabs} />
       <TextField label="이름" />
       <Select label="순서"><option>최신순</option></Select>
+      <Slider label="크기" />
       <Card title="카드">내용</Card>
       <EmptyState title="비었어요" />
       <Skeleton />

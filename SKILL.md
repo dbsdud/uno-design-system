@@ -19,7 +19,7 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 | `dictionary/*.md` | 요소와 움직임 사전. 항목 하나에 파일 하나 |
 | `trends/*.md` | 채택한 유행과 이유. 지켜보는 후보는 이 저장소의 `트렌드` 이슈에 있다 |
 | `tokens/uno.css` | 색·글자·간격·움직임 값 |
-| `components/*.tsx` | 복사해 쓰는 React 부품 11종. 파일 이름이 사전 항목과 같다. 스낵바는 `toast.tsx`, 버튼 로딩은 `button.tsx`에 있다 |
+| `components/*.tsx` | 복사해 쓰는 React 부품 12종. 파일 이름이 사전 항목과 같다. 스낵바는 `toast.tsx`, 버튼 로딩은 `button.tsx`에 있다 |
 | `tokens/<프로젝트>.md` | 프로젝트별 색, 변수 대응, 승인된 예외 |
 
 요청에 맞는 절차 하나를 따른다. 사전은 필요한 항목만 읽는다.
@@ -38,6 +38,7 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 4. `tokens/<프로젝트>.md`가 있으면 색과 변수 대응을 따른다. 없으면 `tokens/uno.css`를 그대로 쓰고, 대표색을 정해야 하면 사용자에게 묻는다
 5. 프로젝트의 기술에 맞춰 구현한다. 색과 시간은 직접 적지 않고 `--uno-*`에서 가져온다. 고른 요소가 `components/`에 있으면 새로 만들지 않는다
    - React(jansky 등): 부품의 `.tsx`와 `.module.css`, 그 파일이 `./`로 불러오는 파일을 모두 한 폴더에 복사한다. `tokens/uno.css`는 앱의 전역 스타일로 한 번만 불러온다
+   - 글꼴: `uno.css`는 Pretendard의 이름만 정한다. npm의 `pretendard`를 설치하고 전역 스타일보다 먼저 `pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css`를 불러온다. 쓰는 글자의 조각만 내려받는다. `tokens/<프로젝트>.md`가 외부 파일을 금지하면 넣지 않는다
    - 다른 기술(bloghub 등): 기존 부품의 코드를 뼈대로 쓰고 모양, 움직임, 키보드 동작을 이 부품에 맞춘다
    - 밝은·어두운 화면을 고정할 때 `data-theme`은 `<html>`에만 붙인다. 안쪽 요소에 붙이면 Next.js에서 색이 바뀌지 않는다
 6. `rules/basics.md`와 `rules/copy.md`로 스스로 확인한다

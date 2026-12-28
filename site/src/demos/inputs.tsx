@@ -1,6 +1,7 @@
-import { Select as SelectField } from "../../../components/select";
 import { useRef, useState } from "react";
 import { Button } from "../../../components/button";
+import { Select as SelectField } from "../../../components/select";
+import { Slider as SliderField } from "../../../components/slider";
 import s from "./demos.module.css";
 import { flip, Icon } from "./util";
 
@@ -104,15 +105,7 @@ export function Select() {
 }
 
 export function Slider() {
-  const [value, setValue] = useState(60);
-  return (
-    <div className={s.narrow}>
-      <label className={s.field}>
-        <span>소리 크기 <output>{value}</output></span>
-        <input type="range" value={value} onChange={(e) => setValue(+e.target.value)} />
-      </label>
-    </div>
-  );
+  return <div className={s.narrow}><SliderField label="소리 크기" defaultValue={60} /></div>;
 }
 
 export function Stepper() {
