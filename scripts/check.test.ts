@@ -88,3 +88,11 @@ test("프로젝트는 대표색과 색조만 바꿀 수 있다", () => {
     "--uno-brnad는 프로젝트에서 바꿀 수 없음",
   ]);
 });
+
+test("크기 값은 compact와 터치 화면에서 다시 정할 수 있다", () => {
+  expect(contrastFailures(`${css}\n[data-density="x"] { --uno-control-height: 1px; --uno-control-size: 1rem; --uno-control-pad: 1px; }`)).toEqual([]);
+});
+
+test("크기 값과 이름이 비슷한 색은 여전히 두 번 선언할 수 없다", () => {
+  expect(() => contrastFailures(`${css}\n.x { --uno-control-line: oklch(0.6 0 0); }`)).toThrow("두 번 선언됨");
+});

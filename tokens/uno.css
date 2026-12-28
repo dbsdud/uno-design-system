@@ -48,9 +48,14 @@
   --uno-radius-md: 10px;
   --uno-radius-lg: 16px;
   --uno-radius-full: 9999px;
-  --uno-touch: 44px;
+  --uno-touch: 44px; /* 손가락으로 누르는 영역의 최소 크기 */
   --uno-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06);
   --uno-shadow-lg: 0 12px 32px oklch(0 0 0 / 0.16);
+
+  /* 버튼, 칩, 입력란처럼 조작하는 요소의 크기. 아래에서 compact와 터치 화면에 맞춰 바뀐다 */
+  --uno-control-height: 40px;
+  --uno-control-size: var(--uno-size-sm);
+  --uno-control-pad: var(--uno-space-4);
 
   /* 움직임: 닫힘(-out)은 열림보다 짧다 */
   --uno-time-press: 100ms;
@@ -66,3 +71,15 @@
 
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
+
+/* 정보가 많은 영역에 붙인다. 쓰는 법은 rules/screens.md S10 */
+[data-density="compact"] {
+  --uno-control-height: 32px;
+  --uno-control-size: 0.8125rem;
+  --uno-control-pad: 10px;
+}
+
+@media (pointer: coarse) {
+  :root { --uno-control-height: var(--uno-touch); }
+  [data-density="compact"] { --uno-control-height: 36px; } /* 누르는 영역은 S10대로 44px까지 넓힌다 */
+}

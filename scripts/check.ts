@@ -12,12 +12,13 @@ const PAIRS: [foreground: string, background: string, min: number][] = [
   ["--uno-on-brand", "--uno-brand", 4.5],
 ];
 const OVERRIDABLE = ["--uno-hue", "--uno-tint", "--uno-brand", "--uno-on-brand", "--uno-brand-text"];
+const RESIZABLE = ["--uno-control-height", "--uno-control-size", "--uno-control-pad"]; // compact와 터치 화면에서 다시 정한다
 
 function declarations(css: string): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const [, name, value] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--uno-[\w-]+)\s*:\s*([^;}]+)/g)) {
     // 선택자를 구분하지 않으므로 두 번 적으면 한쪽 화면의 문제를 놓친다
-    if (vars[name!]) throw new Error(`${name}: 두 번 선언됨. 화면별 값은 light-dark()로 적는다`);
+    if (vars[name!] && !RESIZABLE.includes(name!)) throw new Error(`${name}: 두 번 선언됨. 화면별 값은 light-dark()로 적는다`);
     vars[name!] = value!.trim();
   }
   return vars;

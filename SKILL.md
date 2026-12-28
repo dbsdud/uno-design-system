@@ -11,7 +11,7 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 
 | 파일 | 내용 |
 |---|---|
-| `rules/screens.md` | 화면 용도(소개·대시보드·읽기)별 간격, 글자, 움직임 |
+| `rules/screens.md` | 화면 용도(소개·대시보드·읽기)별 간격, 글자, 크기(compact), 움직임 |
 | `rules/choosing.md` | 상황에 맞는 요소 고르기 |
 | `rules/motion.md` | 움직임을 쓸 때와 시간, 곡선 |
 | `rules/basics.md` | 대비, 터치 영역, 키보드, 초점 |
@@ -30,7 +30,7 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 
 ## 만들기: 화면을 만들거나 고칠 때
 
-1. `rules/screens.md`로 화면 용도를 정한다. 섞였으면 영역별로 정한다
+1. `rules/screens.md`로 화면 용도를 정한다. 섞였으면 영역별로 정한다. 대시보드 영역은 compact로 만든다(S10)
 2. `rules/choosing.md`로 요소를 고르고 해당 사전 항목의 "쓰지 말 때"를 확인한다
 3. 움직임은 `rules/motion.md` M1에 해당할 때만 넣는다
 4. `tokens/<프로젝트>.md`가 있으면 색과 변수 대응을 따른다. 없으면 `tokens/uno.css`를 그대로 쓰고, 대표색을 정해야 하면 사용자에게 묻는다
