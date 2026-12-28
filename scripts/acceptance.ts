@@ -59,7 +59,7 @@ const results = await Promise.all(
         ["claude", "-p", c.prompt, "--tools", tools, "--allowedTools", tools, "--strict-mcp-config", "--no-session-persistence", "--output-format", "stream-json", "--verbose"],
         { cwd: c.cwd, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" },
       );
-      const [stream, error, code] = await Promise.all([run.stdout.text(), run.stderr.text(), run.exited]);
+      const [stream, error, code] = await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text(), run.exited]);
       const events = stream.split("\n").filter(Boolean).map((line) => JSON.parse(line));
       const text: string = events.findLast((e) => e.type === "result")?.result ?? "";
       // 스킬 없이 옆 폴더를 뒤져 답할 수도 있으므로 실제 호출을 확인한다

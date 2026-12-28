@@ -1,0 +1,11 @@
+.card { position: relative; padding: var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: var(--uno-text); font: var(--uno-size-sm)/var(--uno-leading-normal) var(--uno-font); }
+.title { margin: 0 0 var(--uno-space-1); font-size: var(--uno-size-md); font-weight: 600; line-height: var(--uno-leading-tight); overflow-wrap: anywhere; }
+.title a { color: inherit; text-decoration: none; }
+.title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.title a:focus-visible { outline: none; } /* 테두리는 카드 전체에 그린다 */
+.card[data-link] { transition: transform var(--uno-time-press) var(--uno-ease-out), background-color var(--uno-time-press) var(--uno-ease-out); }
+.card[data-link]:active { transform: scale(0.98); }
+.card:has(a:focus-visible) { outline: 2px solid var(--uno-brand-text); outline-offset: 2px; }
+@media (hover: hover) { .card[data-link]:hover { background: color-mix(in oklab, var(--uno-text) 4%, var(--uno-surface)); } }
+@media (prefers-contrast: more) { .card { border-color: var(--uno-text); } }
+@media (prefers-reduced-motion: reduce) { .card[data-link]:active { transform: none; } }

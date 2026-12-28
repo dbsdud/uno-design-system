@@ -1,0 +1,61 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+const entries = await getCollection("dictionary");
+const order = ["입력·선택", "반응 버튼", "띄우는 창·알림", "배치·이동", "상태 표시", "기다림·진행", "움직임"];
+const groups = order.map((name) => ({ name, items: entries.filter((e) => e.data.group === name).sort((a, b) => a.data.name.localeCompare(b.data.name, "ko")) }));
+if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("목록에 없는 분류가 있음");
+---
+<Base title="사전">
+  <h1>무엇을 찾으세요?</h1>
+  <p class="lead">이름을 몰라도 돼요. 생김새나 움직임을 적어 보세요.</p>
+  <search>
+    <input type="search" aria-label="사전 검색" placeholder="예: 아래에서 올라오는 창" autocomplete="off" spellcheck="false" />
+  </search>
+  <div class="none" role="status"></div>
+  <button class="clear" type="button" hidden>검색어 지우기</button>
+  {groups.map(({ name, items }) => (
+    <section>
+      <h2>{name}</h2>
+      <ul>
+        {items.map(({ id, data }) => (
+          <li data-entry={JSON.stringify({ name: data.name, en: data.en, aliases: data.aliases, looks: data.looks })}>
+            <a href={`/dictionary/${id}/`}><strong>{data.name}</strong> <span lang="en">{data.en}</span><small>{data.looks}</small></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>
+<script>
+  import { matches } from "../search";
+  const input = document.querySelector<HTMLInputElement>("input[type=search]")!;
+  const none = document.querySelector<HTMLElement>(".none")!;
+  const clear = document.querySelector<HTMLButtonElement>(".clear")!;
+  const items = [...document.querySelectorAll<HTMLElement>("[data-entry]")].map((el) => ({ el, entry: JSON.parse(el.dataset.entry!) }));
+  const update = () => {
+    for (const { el, entry } of items) el.hidden = !matches(input.value, entry);
+    for (const section of document.querySelectorAll("section")) section.hidden = !section.querySelector("li:not([hidden])");
+    const empty = items.every(({ el }) => el.hidden);
+    none.textContent = empty ? `‘${input.value.trim()}’에 맞는 항목을 찾지 못했어요. 더 짧은 낱말로 찾아보세요.` : "";
+    clear.hidden = !empty;
+    history.replaceState(null, "", input.value ? `?q=${encodeURIComponent(input.value)}` : location.pathname); // 항목에서 뒤로 와도 검색이 남는다
+  };
+  input.value = new URLSearchParams(location.search).get("q") ?? "";
+  if (input.value) update();
+  input.addEventListener("input", update);
+  clear.addEventListener("click", () => { input.value = ""; update(); input.focus(); });
+</script>
+<style>
+  .lead { margin: var(--uno-space-2) 0 var(--uno-space-6); color: var(--uno-text-muted); }
+  input { box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 var(--uno-space-4); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: inherit; font: var(--uno-size-lg) var(--uno-font); }
+  input::placeholder { color: var(--uno-text-muted); opacity: 1; }
+  .none:not(:empty) { margin: var(--uno-space-8) 0 var(--uno-space-3); }
+  .clear { min-height: var(--uno-touch); padding: 0 var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: inherit; font: 600 var(--uno-size-sm) var(--uno-font); cursor: pointer; }
+  h2 { margin: var(--uno-space-8) 0 var(--uno-space-2); color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); column-gap: var(--uno-space-6); margin: 0; padding: 0; list-style: none; }
+  li a { display: block; padding: var(--uno-space-3) 0; border-top: 1px solid var(--uno-line); color: var(--uno-text); text-decoration: none; }
+  li span { color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
+  small { display: block; color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
+  @media (hover: hover) { li a:hover strong { color: var(--uno-brand-text); } }
+</style>

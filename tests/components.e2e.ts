@@ -1,0 +1,187 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const open = async (page: Page, id: string, button: string) => {
+  await page.goto(`/dictionary/${id}/`);
+  await page.getByRole("button", { name: button, exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)));
+  return dialog;
+};
+
+for (const [id, button] of [["modal", "모달 열기"], ["bottom-sheet", "바텀 시트 열기"]] as const) {
+  test.describe(id, () => {
+    test("열면 초점이 들어가고, 어떻게 닫아도 연 버튼으로 돌아온다", async ({ page }) => {
+      const dialog = await open(page, id, button);
+      const opener = page.getByRole("button", { name: button, exact: true });
+      const ways = [() => page.keyboard.press("Escape"), () => page.getByRole("button", { name: "닫기", exact: true }).click(), () => page.mouse.click(5, 5)];
+      for (const [i, close] of ways.entries()) {
+        if (i) await opener.click();
+        expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+        await close();
+        await expect(dialog).toBeHidden();
+        await expect(opener).toBeFocused();
+      }
+    });
+
+    test("열리는 도중에 닫으면 그 자리에서 되돌아간다", async ({ page }) => {
+      await page.goto(`/dictionary/${id}/`);
+      const ys = await page.getByRole("button", { name: button, exact: true }).evaluate(async (el) => {
+        const frame = () => new Promise(requestAnimationFrame);
+        const dialog = document.querySelector("dialog")!;
+        const y = () => dialog.getBoundingClientRect().y;
+        (el as HTMLElement).click();
+        const seen: number[] = [];
+        for (let i = 0; i < 5; i++) { await frame(); seen.push(y()); }
+        dialog.querySelector<HTMLElement>('[aria-label="닫기"]')!.click();
+        const before = seen.at(-1)!;
+        await frame();
+        return { before, after: y(), start: seen[0]! };
+      });
+      // 튀면 시작 위치나 완전히 열린 위치로 한 번에 건너뛴다
+      expect(Math.abs(ys.after - ys.before)).toBeLessThan(Math.max(4, Math.abs(ys.start - ys.before) * 0.6));
+    });
+  });
+}
+
+test("모달은 360px에서 양옆 16px 이상을 남기고 긴 내용은 본문만 스크롤된다", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 600 });
+  const dialog = await open(page, "modal", "긴 내용 열기");
+  const box = (await dialog.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(16);
+  expect(360 - box.x - box.width).toBeGreaterThanOrEqual(16);
+  await dialog.getByText("마지막 줄이에요").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "닫기", exact: true })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test("안에서 누르고 밖에서 놓으면 닫히지 않는다", async ({ page }) => {
+  const dialog = await open(page, "modal", "모달 열기");
+  const box = (await dialog.boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + box.height - 10);
+  await page.mouse.down();
+  await page.mouse.move(5, 5);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(dialog).toBeVisible();
+});
+
+test.describe("바텀 시트 끌기", () => {
+  const grab = async (page: Page) => {
+    const dialog = await open(page, "bottom-sheet", "바텀 시트 열기");
+    const box = (await dialog.boundingBox())!;
+    await page.mouse.move(box.x + 60, box.y + 30);
+    await page.mouse.down();
+    const y = async () => (await dialog.boundingBox())!.y - box.y;
+    const drag = async (dy: number, steps = 10, pause = 16) => {
+      for (let i = 1; i <= steps; i++) { await page.mouse.move(box.x + 60, box.y + 30 + (dy * i) / steps); await page.waitForTimeout(pause); }
+    };
+    return { dialog, height: box.height, drag, y };
+  };
+
+  test("손을 그대로 따라오고, 조금 끌었다 놓으면 돌아온다", async ({ page }) => {
+    const { dialog, drag, y } = await grab(page);
+    await drag(50);
+    expect(await y()).toBeCloseTo(50, 0);
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await expect.poll(y).toBeCloseTo(0, 0);
+    await expect(dialog).toBeVisible();
+  });
+
+  test("절반 넘게 끌면 닫힌다", async ({ page }) => {
+    const { dialog, drag, height } = await grab(page);
+    await drag(height * 0.7);
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("button", { name: "바텀 시트 열기" })).toBeFocused();
+  });
+
+  test("짧게 던져도 닫히고, 다시 열면 제자리에서 열린다", async ({ page }) => {
+    const { dialog, drag, y } = await grab(page);
+    await drag(70, 4, 8);
+    await page.mouse.up();
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: "바텀 시트 열기" }).click();
+    await expect.poll(y).toBeCloseTo(0, 0);
+  });
+
+  test("위로 당기면 뻑뻑해진다", async ({ page }) => {
+    const { drag, y } = await grab(page);
+    await drag(-100);
+    expect(await y()).toBeLessThan(-10);
+    expect(await y()).toBeGreaterThan(-60);
+  });
+
+  test("끌기가 취소되면 돌아온다", async ({ page }) => {
+    const { dialog, drag, y, height } = await grab(page);
+    await drag(height * 0.7);
+    await dialog.locator("header").dispatchEvent("pointercancel", { pointerId: 1, bubbles: true });
+    await expect.poll(y).toBeCloseTo(0, 0);
+    await expect(dialog).toBeVisible();
+  });
+});
+
+test.describe("터치", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 640 } });
+
+  test("시트 안의 목록을 내려도 시트는 움직이지 않는다", async ({ page }) => {
+    const dialog = await open(page, "bottom-sheet", "바텀 시트 열기");
+    const box = (await dialog.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.synthesizeScrollGesture", { x: 180, y: Math.round(box.y + box.height - 60), yDistance: -150, speed: 1500 });
+    expect((await dialog.boundingBox())!.y).toBeCloseTo(box.y, 0);
+    expect(await dialog.evaluate((d) => Math.max(...[...d.querySelectorAll("*")].map((e) => e.scrollTop)))).toBeGreaterThan(50);
+  });
+
+  test("compact 버튼은 36px로 보이고 44px까지 눌린다", async ({ page }) => {
+    await page.goto("/dictionary/button/");
+    const button = page.locator('[data-density="compact"]').getByRole("button").first();
+    const result = await button.evaluate((el) => {
+      el.scrollIntoView({ block: "center" });
+      const r = el.getBoundingClientRect();
+      let hit = 0;
+      for (let y = r.top - 20; y < r.bottom + 20; y++) if (el.contains(document.elementFromPoint(r.x + r.width / 2, y))) hit++;
+      return { height: r.height, hit };
+    });
+    expect(result.height).toBe(36);
+    expect(result.hit).toBeGreaterThanOrEqual(44);
+  });
+});
+
+test("처리 중인 버튼은 크기가 그대로이고 다시 눌러도 한 번만 처리한다", async ({ page }) => {
+  await page.goto("/dictionary/button-loading/");
+  const button = page.getByRole("region", { name: "시연" }).getByRole("button").first();
+  const width = (await button.boundingBox())!.width;
+  await button.click();
+  await expect(button).toHaveAttribute("aria-disabled", "true");
+  expect((await button.boundingBox())!.width).toBe(width);
+  await button.click({ force: true }); // 기본 클릭은 aria-disabled가 풀릴 때까지 기다린다
+  await page.waitForTimeout(300);
+  await expect(page.getByText("저장한 횟수: 1")).toBeVisible();
+});
+
+test("입력란의 오류가 칸과 연결된다", async ({ page }) => {
+  await page.goto("/dictionary/text-field/");
+  const field = page.getByRole("textbox", { name: "이메일" });
+  await field.fill("uno");
+  await field.blur();
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toHaveAccessibleDescription(/@/);
+});
+
+test("사전 글 속 링크는 예시 페이지의 항목으로 이동한다", async ({ page }) => {
+  await page.goto("/dictionary/bottom-sheet/");
+  expect(await page.locator('a[href*=".md"]').count()).toBe(0);
+  await page.getByRole("article").getByRole("link", { name: "팝오버" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("팝오버");
+});
+
+test("검색 결과가 없으면 이유와 다음 행동을 보여 준다", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox").fill("없는요소");
+  await expect(page.getByRole("status")).toContainText("찾지 못했어요");
+  await page.getByRole("button", { name: "검색어 지우기" }).click();
+  await expect(page.getByRole("link", { name: /바텀 시트/ })).toBeVisible();
+});

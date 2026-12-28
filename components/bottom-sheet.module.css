@@ -1,0 +1,63 @@
+.sheet {
+  box-sizing: border-box;
+  inset: auto 0 0;
+  width: min(40rem, 100%);
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--uno-radius-lg) var(--uno-radius-lg) 0 0;
+  background: var(--uno-surface);
+  color: var(--uno-text);
+  font: var(--uno-size-md)/var(--uno-leading-normal) var(--uno-font);
+  box-shadow: var(--uno-shadow-lg);
+  overflow: visible;
+  --time: var(--sheet-time, var(--uno-time-panel-out));
+  transform: translateY(100%);
+  transition: transform var(--time) var(--uno-ease-out), opacity var(--time) var(--uno-ease-out), display var(--time) allow-discrete, overlay var(--time) allow-discrete;
+}
+.sheet[open] { --time: var(--sheet-time, var(--uno-time-panel)); transform: translateY(var(--sheet-y, 0px)); }
+.sheet[data-dragging] { transition: none; user-select: none; }
+.sheet::backdrop {
+  background: color-mix(in oklab, var(--uno-shade) 45%, transparent);
+  opacity: 0;
+  transition: opacity var(--uno-time-panel-out) var(--uno-ease-out), display var(--uno-time-panel) allow-discrete, overlay var(--uno-time-panel) allow-discrete;
+}
+.sheet[open]::backdrop { opacity: 1; transition-duration: var(--uno-time-panel); }
+@starting-style {
+  .sheet[open] { transform: translateY(100%); }
+  .sheet[open]::backdrop { opacity: 0; }
+}
+/* 위로 당겼을 때 아래에 틈이 보이지 않게 이어 붙인다 */
+.sheet::after { content: ""; position: absolute; inset: 100% 0 auto; height: 50vh; background: inherit; }
+
+.box { display: flex; flex-direction: column; max-height: 85dvh; }
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uno-space-2);
+  padding: var(--uno-space-4) var(--uno-space-2) var(--uno-space-1) var(--uno-space-6);
+  cursor: grab;
+  touch-action: none;
+}
+.header::before { content: ""; position: absolute; top: var(--uno-space-2); left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: var(--uno-radius-full); background: var(--uno-control-line); }
+.sheet[data-dragging] .header { cursor: grabbing; }
+.header h2 { margin: 0; font-size: var(--uno-size-lg); line-height: var(--uno-leading-tight); overflow-wrap: anywhere; }
+.body { min-height: 0; padding: var(--uno-space-2) var(--uno-space-6) calc(var(--uno-space-6) + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+
+.close { flex: none; display: grid; place-items: center; width: var(--uno-touch); height: var(--uno-touch); padding: 0; border: 0; border-radius: var(--uno-radius-md); background: transparent; color: var(--uno-text-muted); cursor: pointer; transition: transform var(--uno-time-press) var(--uno-ease-out), background-color var(--uno-time-press) var(--uno-ease-out); }
+.close:active { transform: scale(0.97); }
+.close:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: -4px; }
+.close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (hover: hover) { .close:hover { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); } }
+
+/* 이동 없이 흐려진다. 끌어서 닫을 때도 놓은 자리에서 사라진다 */
+@media (prefers-reduced-motion: reduce) {
+  .sheet { transform: translateY(var(--sheet-y, 0px)); opacity: 0; transition-property: opacity, display, overlay; }
+  .sheet[open] { opacity: 1; }
+  .close:active { transform: none; }
+  @starting-style { .sheet[open] { transform: none; opacity: 0; } }
+}

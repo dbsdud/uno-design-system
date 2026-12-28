@@ -1,0 +1,10 @@
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--uno-space-2); }
+.stack { display: grid; gap: var(--uno-space-6); justify-items: center; }
+.narrow { display: grid; gap: var(--uno-space-4); max-width: 22rem; margin: 0 auto; }
+.note { margin: 0; color: var(--uno-text-muted); font-size: var(--uno-size-sm); text-align: center; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--uno-space-3); }
+.cards p { margin: 0; color: var(--uno-text-muted); }
+.list { margin: 0 calc(-1 * var(--uno-space-3)); padding: 0; list-style: none; }
+.list button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 var(--uno-space-3); border: 0; border-radius: var(--uno-radius-md); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.list button:active { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
+.list small { color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
