@@ -99,7 +99,7 @@ test("해석할 수 없는 색은 통과시키지 않고 오류를 낸다", () =
 
 같은 `:root`에 더할 값:
   - 글꼴 `--uno-font`: `"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif`
-  - 글자 크기 `--uno-text-{xs,sm,md,lg,xl,2xl,3xl}`: 12, 14, 16, 18, 22, 28, 40px를 rem으로. 줄 높이 `--uno-leading-{tight,normal,read}`: 1.25, 1.5, 1.7
+  - 글자 크기 `--uno-size-{xs,sm,md,lg,xl,2xl,3xl}`: 12, 14, 16, 18, 22, 28, 40px를 rem으로. 줄 높이 `--uno-leading-{tight,normal,read}`: 1.25, 1.5, 1.7
   - 간격 `--uno-space-{1,2,3,4,6,8,12,16}`: 숫자 × 4px를 rem으로
   - 모서리 `--uno-radius-{sm,md,lg,full}`: 6px, 10px, 16px, 9999px. 터치 영역 `--uno-touch: 44px`
   - 그림자 `--uno-shadow-{sm,lg}`: `0 1px 2px oklch(0 0 0 / 0.06)`, `0 12px 32px oklch(0 0 0 / 0.16)`
