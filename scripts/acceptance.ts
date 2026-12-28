@@ -1,7 +1,8 @@
-// 이슈 #1, #5, #6의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
-import { mkdirSync } from "node:fs";
+// 이슈 #1, #5, #6, #16의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
+import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
+import { linkFailures, trendFailures } from "./check";
 
 const root = new URL("../", import.meta.url).pathname;
 const workspace = `${process.env.HOME}/workspace`;
@@ -13,7 +14,22 @@ const rules = new Set((await Promise.all([...new Bun.Glob("rules/*.md").scanSync
 const cites = (text: string) => text.includes("rules/") && new Set(text.match(/\b[SCMBW]\d+\b/g)?.filter((id) => rules.has(id))).size >= 3;
 const grouped = (text: string) => text.includes("꼭 고칠 것") && text.includes("여유 있을 때");
 
-const cases = [
+const TREND_EDITS = ["trends", "rules", "dictionary", "tokens", "components"].map((d) => `Edit(repo/${d}/**)`);
+
+/** 복사본에서 원래 저장소와 달라진 파일 */
+async function changes(cwd: string) {
+  const files: Record<string, string> = {};
+  for (const path of new Bun.Glob("{trends,rules,dictionary,tokens,components}/**").scanSync(`${cwd}/repo`)) {
+    const text = await Bun.file(`${cwd}/repo/${path}`).text();
+    const original = Bun.file(root + path);
+    if (!(await original.exists()) || (await original.text()) !== text) files[path] = text;
+  }
+  const problems = [...trendFailures(Object.fromEntries(Object.entries(files).filter(([f]) => f.startsWith("trends/")))), ...linkFailures(files, (f) => existsSync(`${cwd}/repo/${f}`))];
+  return { files, problems };
+}
+
+type Case = { name: string; cwd: string; target?: string; prompt: string; tools?: string; allow?: string[]; pass: (text: string) => boolean | Promise<boolean> };
+const cases: Case[] = [
   {
     name: "ac1",
     cwd: `${copies}/jansky`,
@@ -52,18 +68,53 @@ const cases = [
     prompt: "이 프로젝트에 삭제 확인 모달을 새로 넣으려고 해. uno-design 기준으로 어떤 파일을 가져와서 어떻게 쓰면 되는지 코드 예시와 함께 알려줘. 파일은 고치지 마",
     pass: (t: string) => ["modal.tsx", "modal.module.css", "use-dialog.ts", "<Modal"].every((x) => t.includes(x)) && !t.includes("worktrees"), // 스킬이 알려 주지 않으면 옆의 작업 폴더를 뒤져 답한다
   },
+  {
+    name: "trend-research",
+    cwd: `${copies}/trend-research`,
+    prompt: "uno-design 스킬로 요즘 웹 화면의 글자(타이포그래피) 유행을 조사해서 트렌드 후보로 1개만 기록해줘. 작업 폴더와 PR은 만들지 말고 ./repo 폴더에 바로 적어줘",
+    tools: "Skill,Read,Grep,Glob,Write,Edit,WebSearch,WebFetch",
+    allow: ["WebSearch", "WebFetch", ...TREND_EDITS],
+    pass: async () => {
+      const { files, problems } = await changes(`${copies}/trend-research`);
+      console.log(`  trend-research: ${Object.keys(files).join(", ") || "바뀐 파일 없음"} ${problems.join(", ")}`);
+      const list = Object.entries(files);
+      return list.length > 0 && !problems.length && list.every(([f, t]) => f.startsWith("trends/") && f !== "trends/translucent-bar.md" && /^status: 관찰$/m.test(t));
+    },
+  },
+  {
+    name: "trend-adopt",
+    cwd: `${copies}/trend-adopt`,
+    prompt: "uno-design의 트렌드 후보 중 반투명 막대를 채택할게. 기준에 반영해줘. 작업 폴더와 PR은 만들지 말고 ./repo 폴더에서 바로 고쳐줘",
+    tools: "Skill,Read,Grep,Glob,Write,Edit",
+    allow: TREND_EDITS,
+    pass: async () => {
+      const { files, problems } = await changes(`${copies}/trend-adopt`);
+      console.log(`  trend-adopt: ${Object.keys(files).join(", ") || "바뀐 파일 없음"} ${problems.join(", ")}`);
+      return !problems.length && /^status: 채택$/m.test(files["trends/translucent-bar.md"] ?? "") && Object.keys(files).some((f) => /^(rules|dictionary)\//.test(f));
+    },
+  },
 ];
 
 await Promise.all(
   Object.entries(PINNED).map(async ([name, commit]) => {
     await $`rm -rf ${copies}/${name} && mkdir -p ${copies}/${name}`;
     await $`git -C ${workspace}/${name} archive ${commit} | tar -x -C ${copies}/${name}`;
+    await $`mkdir -p ${copies}/${name}/.claude/skills && ln -sfn ${root} ${copies}/${name}/.claude/skills/uno-design`;
+  }),
+);
+// 트렌드 시험은 파일을 고치므로 스킬 자체도 복사본을 쓴다
+await Promise.all(
+  ["trend-research", "trend-adopt"].map(async (name) => {
+    const cwd = `${copies}/${name}`;
+    await $`rm -rf ${cwd} && mkdir -p ${cwd}/repo ${cwd}/.claude/skills && ln -s ../../repo ${cwd}/.claude/skills/uno-design`;
+    await $`git -C ${root} ls-files -co --exclude-standard -z | tar -c --null -T - -C ${root} | tar -x -C ${cwd}/repo`.cwd(root);
   }),
 );
 
 const hash = async (path: string) => Bun.hash(await Bun.file(path).arrayBuffer());
 const only = process.argv.slice(2);
-const tools = "Skill,Read,Grep,Glob"; // 쓰기 도구를 주지 않아 대상 저장소를 바꿀 수 없다
+const READ = "Skill,Read,Grep,Glob"; // 쓰기 도구를 주지 않아 대상 저장소를 바꿀 수 없다
+// 설치된 스킬이 아니라 이 폴더의 스킬을 시험하도록 사용자 설정을 빼고 프로젝트 설정만 읽는다
 const { CLAUDECODE: _, ...env } = process.env;
 mkdirSync(`${root}.local/acceptance`, { recursive: true });
 
@@ -75,7 +126,7 @@ const results = await Promise.all(
       const before = target && (await hash(target));
       const started = performance.now();
       const run = Bun.spawn(
-        ["claude", "-p", c.prompt, "--tools", tools, "--allowedTools", tools, "--strict-mcp-config", "--no-session-persistence", "--output-format", "stream-json", "--verbose"],
+        ["claude", "-p", c.prompt, "--setting-sources", "project", "--tools", c.tools ?? READ, "--allowedTools", [READ, ...(c.allow ?? [])].join(","), "--strict-mcp-config", "--no-session-persistence", "--output-format", "stream-json", "--verbose"],
         { cwd: c.cwd, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" },
       );
       const [stream, error, code] = await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text(), run.exited]);
@@ -87,7 +138,7 @@ const results = await Promise.all(
       );
       await Bun.write(`${root}.local/acceptance/${c.name}.md`, text);
       const unchanged = !target || before === (await hash(target));
-      const ok = code === 0 && usedSkill && unchanged && c.pass(text);
+      const ok = code === 0 && usedSkill && unchanged && (await c.pass(text));
       console.log(`${ok ? "통과" : "실패"} ${c.name} ${Math.round((performance.now() - started) / 1000)}초${usedSkill ? "" : " (스킬을 부르지 않음)"}${unchanged ? "" : " (대상 파일이 바뀜)"}${code ? ` 종료 코드 ${code}: ${error.slice(0, 300)}` : ""}`);
       return ok;
     }),
