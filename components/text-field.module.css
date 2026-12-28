@@ -1,0 +1,25 @@
+.field { display: grid; gap: var(--uno-space-1); color: var(--uno-text); font: var(--uno-control-size)/var(--uno-leading-normal) var(--uno-font); }
+.field label { font-weight: 600; }
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--uno-control-height);
+  padding: 0 var(--uno-space-3);
+  border: 1px solid var(--uno-control-line);
+  border-radius: var(--uno-radius-sm);
+  background: var(--uno-surface);
+  color: inherit;
+  font: inherit;
+  transition: border-color var(--uno-time-press) var(--uno-ease-out);
+}
+.field input::placeholder { color: var(--uno-text-muted); opacity: 1; }
+.field input:focus-visible { border-color: var(--uno-brand-text); outline: 2px solid var(--uno-brand-text); outline-offset: -1px; }
+.field input[aria-invalid] { border-color: var(--uno-danger); }
+.field input:disabled { opacity: 0.5; cursor: not-allowed; }
+.hint, .error { margin: 0; font-size: var(--uno-size-xs); }
+.hint { color: var(--uno-text-muted); }
+.error { color: var(--uno-danger); }
+.hint:empty, .error:empty { display: none; }
+
+/* 터치 화면: 16px보다 작으면 아이폰에서 화면이 저절로 확대되고, 44px보다 낮으면 누르기 어렵다 */
+@media (pointer: coarse) { .field input { min-height: var(--uno-touch); font-size: var(--uno-size-md); } }

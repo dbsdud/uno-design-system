@@ -26,12 +26,23 @@ Claude Code에서 말로 요청한다.
 
 - `rules/`: 판단 규칙
 - `dictionary/`: 요소와 움직임 사전
+- `components/`: 복사해 쓰는 React 부품 10종
+- `site/`: 예시 페이지. 사전 검색, 색상표, 시연 58개, 부품 코드
 - `tokens/`: 색·글자·간격·움직임 값과 프로젝트별 대응표
+
+## 예시 페이지
+
+```bash
+bun install
+bun run site   # http://localhost:4321
+```
 
 ## 검사
 
 ```bash
-bun test                    # 검사 스크립트의 단위 테스트
-bun run check               # 글자 대비, 사전 필수 항목, 끊어진 링크
+bun test                    # 단위 테스트
+bun run check               # 글자 대비, 사전 필수 항목, 끊어진 링크, 빠진 시연, 직접 적은 색과 시간
+bun run typecheck           # 타입
+bun run e2e                 # Chrome으로 부품과 시연 확인. Next.js에 복사한 것도 확인한다 (pnpm 필요)
 bun scripts/acceptance.ts   # 실제 Claude로 스킬 확인 (사용량이 든다)
 ```

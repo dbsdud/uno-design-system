@@ -1,0 +1,55 @@
+---
+import { getCollection } from "astro:content";
+import { Demo } from "../../demos/Demo";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  return (await getCollection("dictionary")).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { name, en, aliases, looks } = entry.data;
+const html = entry.rendered!.html.replace(/href="([\w-]+)\.md"/g, 'href="/dictionary/$1/"');
+
+const sources = Object.fromEntries(
+  Object.entries(import.meta.glob<string>(["../../../../components/*.{ts,tsx,css}"], { query: "?raw", import: "default", eager: true })).map(([path, code]) => [path.split("/").at(-1)!, code]),
+);
+/** 다른 항목의 부품을 함께 쓰는 항목 */
+const shared: Record<string, string> = { snackbar: "toast", "button-loading": "button" };
+/** 부품 파일과, 그 파일이 불러오는 이 폴더의 파일을 모두 모은다 */
+const collect = (file: string, found: string[] = []): string[] => {
+  if (found.includes(file)) return found;
+  if (!sources[file]) throw new Error(`${entry.id}: ${file}을 찾지 못함`);
+  found.push(file);
+  for (const [, ref] of sources[file].matchAll(/from "\.\/([\w.-]+)"/g)) collect([ref!, `${ref}.ts`, `${ref}.tsx`].find((name) => sources[name]) ?? ref!, found);
+  return found;
+};
+const main = `${shared[entry.id] ?? entry.id}.tsx`;
+const files = sources[main] ? collect(main) : [];
+---
+<Base title={name}>
+  <p class="back"><a href="/">사전</a></p>
+  <h1>{name} <span lang="en">{en}</span></h1>
+  <p class="looks">{looks}{aliases.length > 0 && ` · 다른 이름: ${aliases.join(", ")}`}</p>
+  <section class="demo" aria-label="시연"><Demo id={entry.id} client:load /></section>
+  <article set:html={html} />
+  {files.length > 0 && (
+    <section class="code">
+      <h2>코드</h2>
+      <p>아래 파일과 <code>tokens/uno.css</code>를 프로젝트의 같은 폴더에 복사해서 써요.</p>
+      {files.map((file) => <details><summary>{file}</summary><pre tabindex="0"><code>{sources[file]}</code></pre></details>)}
+    </section>
+  )}
+</Base>
+<style>
+  .back { margin: 0 0 var(--uno-space-3); font-size: var(--uno-size-sm); }
+  h1 span { color: var(--uno-text-muted); font-size: var(--uno-size-lg); font-weight: 400; letter-spacing: 0; }
+  .looks { margin: var(--uno-space-2) 0 var(--uno-space-6); color: var(--uno-text-muted); }
+  .demo { position: relative; padding: var(--uno-space-8) var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-lg); background: var(--uno-surface); }
+  article, .code { max-width: 40rem; line-height: var(--uno-leading-read); }
+  article :global(h2), .code h2 { margin: var(--uno-space-8) 0 var(--uno-space-2); font-size: var(--uno-size-lg); }
+  article :global(ul) { margin: 0; padding-left: 1.25em; }
+  article :global(code), .code p code { font-size: 0.875em; }
+  details { border-top: 1px solid var(--uno-line); }
+  summary { min-height: var(--uno-touch); line-height: var(--uno-touch); cursor: pointer; font-size: var(--uno-size-sm); }
+  pre { max-height: 24rem; margin: 0 0 var(--uno-space-4); padding: var(--uno-space-4); overflow: auto; border-radius: var(--uno-radius-md); background: var(--uno-surface); font-size: var(--uno-size-xs); line-height: var(--uno-leading-normal); }
+</style>

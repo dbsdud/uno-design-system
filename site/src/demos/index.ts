@@ -1,0 +1,83 @@
+import type { ComponentType } from "react";
+import * as inputs from "./inputs";
+import * as layout from "./layout";
+import * as motion from "./motion";
+import * as overlays from "./overlays";
+import * as parts from "./parts";
+import * as reactions from "./reactions";
+import * as status from "./status";
+import * as waiting from "./waiting";
+
+/** 복사해 쓰는 부품(components/). 움직임 줄이기를 스스로 지켜야 한다 */
+export const copyable: Record<string, ComponentType> = {
+  button: parts.Buttons,
+  "text-field": parts.Fields,
+  modal: parts.Modals,
+  "bottom-sheet": parts.Sheets,
+  "dropdown-menu": parts.Menus,
+  tabs: parts.TabsDemo,
+  toast: parts.Toasts,
+  skeleton: parts.Skeletons,
+  "empty-state": parts.Empty,
+  card: parts.Cards,
+};
+
+/** 사전 항목 id와 시연. 빠진 항목은 bun run check가 잡는다 */
+export const demos: Record<string, ComponentType> = {
+  ...copyable,
+  "button-loading": parts.Loading,
+
+  checkbox: inputs.Checkboxes,
+  radio: inputs.Radios,
+  chip: inputs.Chips,
+  rating: inputs.Rating,
+  "segmented-control": inputs.Segmented,
+  select: inputs.Select,
+  slider: inputs.Slider,
+  stepper: inputs.Stepper,
+  switch: inputs.Switches,
+
+  "like-button": reactions.Like,
+  "double-tap-like": reactions.DoubleTap,
+  bookmark: reactions.Bookmark,
+  "wishlist-button": reactions.Wishlist,
+
+  drawer: overlays.Drawer,
+  popover: overlays.Popover,
+  snackbar: overlays.Snackbar,
+  tooltip: overlays.Tooltips,
+
+  "infinite-scroll": layout.InfiniteScroll,
+  "pull-to-refresh": layout.PullToRefresh,
+  "page-indicator": layout.PageIndicator,
+  "step-indicator": layout.StepIndicator,
+  "scroll-progress": layout.ScrollProgress,
+
+  "notification-badge": status.NotificationBadge,
+  dot: status.Dot,
+  "live-badge": status.LiveBadge,
+  pulse: status.Pulse,
+
+  spinner: waiting.Spinner,
+  "dot-loading": waiting.DotLoading,
+  "typing-indicator": waiting.Typing,
+  shimmer: waiting.Shimmer,
+  "progress-bar": waiting.ProgressBar,
+  "indeterminate-progress": waiting.Indeterminate,
+  "circular-progress": waiting.Circular,
+
+  anticipation: motion.Anticipation,
+  "check-draw": motion.CheckDraw,
+  confetti: motion.Confetti,
+  fade: motion.Fade,
+  scale: motion.Scale,
+  slide: motion.Slide,
+  "list-reorder": motion.ListReorder,
+  "press-feedback": motion.PressFeedback,
+  "rolling-number": motion.RollingNumber,
+  shake: motion.Shake,
+  "shared-element": motion.SharedElement,
+  spring: motion.Spring,
+  stagger: motion.Stagger,
+  "tab-indicator": parts.TabsDemo,
+};

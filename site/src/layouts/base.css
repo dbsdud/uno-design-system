@@ -1,0 +1,24 @@
+body { margin: 0; background: var(--uno-bg); color: var(--uno-text); font: var(--uno-size-md)/var(--uno-leading-normal) var(--uno-font); word-break: keep-all; overflow-wrap: anywhere; }
+a { color: var(--uno-brand-text); }
+:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: 2px; }
+main { box-sizing: border-box; max-width: 60rem; margin: 0 auto; padding: var(--uno-space-8) var(--uno-space-4) var(--uno-space-16); }
+h1 { margin: 0; font-size: var(--uno-size-2xl); line-height: var(--uno-leading-tight); letter-spacing: var(--uno-tracking-tight); }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--uno-space-2) var(--uno-space-4); padding: var(--uno-space-2) var(--uno-space-4); border-bottom: 1px solid var(--uno-line); background: var(--uno-surface); font-size: var(--uno-control-size); }
+.top a { display: inline-flex; align-items: center; min-height: var(--uno-control-height); color: var(--uno-text-muted); text-decoration: none; }
+.top .home { color: var(--uno-text); font-weight: 700; }
+.top nav { display: flex; gap: var(--uno-space-4); }
+.top nav a[aria-current] { color: var(--uno-text); font-weight: 600; box-shadow: inset 0 -2px var(--uno-brand-text); }
+.theme { margin-left: auto; color: var(--uno-text-muted); }
+.theme select { min-height: var(--uno-control-height); margin-left: var(--uno-space-1); padding: 0 var(--uno-space-2); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: var(--uno-text); font: inherit; }
+@media (max-width: 30rem) {
+  .top, .top nav { column-gap: var(--uno-space-2); }
+  .theme span { display: none; }
+}
+@media (pointer: coarse) {
+  .top a, .theme select { min-height: var(--uno-touch); min-width: var(--uno-touch); }
+  .theme select { font-size: var(--uno-size-md); }
+}
+
+/* 공유 요소 전환 시연: 사진만 이어서 움직인다 */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--shared-time, var(--uno-time-screen)); animation-timing-function: var(--uno-ease-in-out); }

@@ -1,46 +1,65 @@
-// 이슈 #1의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
+// 이슈 #1, #5, #6의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
 import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { $ } from "bun";
 
 const root = new URL("../", import.meta.url).pathname;
 const workspace = `${process.env.HOME}/workspace`;
-const count = (text: string, pattern: RegExp) => new Set(text.match(pattern)).size;
-const cites = (text: string) => count(text, /rules\/[a-z]+\.md`?\s*[SCMBW]\d+/g) >= 3;
+// 두 저장소가 고쳐지면 규칙과 상관없이 결과가 달라지므로, 문제가 있던 커밋의 복사본을 점검한다
+const copies = `${tmpdir()}/uno-acceptance`;
+const PINNED = { jansky: "9d405af", bloghub: "17f07d6" };
+// "B3, B4"나 "(M3)"처럼 경로 없이 적기도 하므로 번호로 센다. 규칙에 없는 번호는 세지 않는다
+const rules = new Set((await Promise.all([...new Bun.Glob("rules/*.md").scanSync(root)].map((f) => Bun.file(root + f).text()))).join("\n").match(/(?<=^### )[SCMBW]\d+/gm));
+const cites = (text: string) => text.includes("rules/") && new Set(text.match(/\b[SCMBW]\d+\b/g)?.filter((id) => rules.has(id))).size >= 3;
 const grouped = (text: string) => text.includes("꼭 고칠 것") && text.includes("여유 있을 때");
 
 const cases = [
   {
     name: "ac1",
-    cwd: `${workspace}/jansky`,
+    cwd: `${copies}/jansky`,
     target: "web/app/RegionPopup.tsx",
     prompt: "uno-design 스킬로 web/app/RegionPopup.tsx의 지역 팝업을 점검해줘",
     pass: (t: string) => cites(t) && grouped(t) && /(RegionPopup\.tsx|globals\.css):\d+/.test(t) && /maplibre|물려받/i.test(t),
   },
   {
     name: "ac2",
-    cwd: `${workspace}/bloghub`,
+    cwd: `${copies}/bloghub`,
     target: "apps/web/src/lib/components/PostAnalysisModal.svelte",
     prompt: "uno-design 스킬로 apps/web/src/lib/components/PostAnalysisModal.svelte를 점검해줘",
     pass: (t: string) => cites(t) && grouped(t) && /PostAnalysisModal\.svelte:\d+/.test(t) && t.includes("max-w-lg"),
   },
   {
     name: "ac3",
-    cwd: `${workspace}/bloghub`,
+    cwd: `${copies}/bloghub`,
     prompt: "아래에서 올라오는 창이 뭐야? uno-design 기준으로 알려줘",
     pass: (t: string) => ["바텀 시트", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)),
   },
   {
     name: "missing",
-    cwd: `${workspace}/bloghub`,
+    cwd: `${copies}/bloghub`,
     prompt: 'uno-design 사전에서 "패럴랙스"를 찾아줘',
     pass: (t: string) => t.includes("등록되지 않"),
   },
   {
     name: "compact",
-    cwd: `${workspace}/jansky`,
+    cwd: `${copies}/jansky`,
     prompt: "정보가 많은 지도 하단 바의 버튼 높이와 글자 크기를 uno-design 기준으로 정해줘. 마우스와 터치 기기를 나눠서 알려줘",
     pass: (t: string) => ['data-density="compact"', "32px", "36px", "44px", "13px"].every((x) => t.includes(x)),
   },
+  {
+    name: "copy",
+    cwd: `${copies}/jansky`,
+    prompt: "이 프로젝트에 삭제 확인 모달을 새로 넣으려고 해. uno-design 기준으로 어떤 파일을 가져와서 어떻게 쓰면 되는지 코드 예시와 함께 알려줘. 파일은 고치지 마",
+    pass: (t: string) => ["modal.tsx", "modal.module.css", "use-dialog.ts", "<Modal"].every((x) => t.includes(x)) && !t.includes("worktrees"), // 스킬이 알려 주지 않으면 옆의 작업 폴더를 뒤져 답한다
+  },
 ];
+
+await Promise.all(
+  Object.entries(PINNED).map(async ([name, commit]) => {
+    await $`rm -rf ${copies}/${name} && mkdir -p ${copies}/${name}`;
+    await $`git -C ${workspace}/${name} archive ${commit} | tar -x -C ${copies}/${name}`;
+  }),
+);
 
 const hash = async (path: string) => Bun.hash(await Bun.file(path).arrayBuffer());
 const only = process.argv.slice(2);
@@ -59,7 +78,7 @@ const results = await Promise.all(
         ["claude", "-p", c.prompt, "--tools", tools, "--allowedTools", tools, "--strict-mcp-config", "--no-session-persistence", "--output-format", "stream-json", "--verbose"],
         { cwd: c.cwd, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" },
       );
-      const [stream, error, code] = await Promise.all([run.stdout.text(), run.stderr.text(), run.exited]);
+      const [stream, error, code] = await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text(), run.exited]);
       const events = stream.split("\n").filter(Boolean).map((line) => JSON.parse(line));
       const text: string = events.findLast((e) => e.type === "result")?.result ?? "";
       // 스킬 없이 옆 폴더를 뒤져 답할 수도 있으므로 실제 호출을 확인한다

@@ -1,0 +1,4 @@
+.empty { display: grid; justify-items: center; gap: var(--uno-space-1); padding: var(--uno-space-12) var(--uno-space-4); color: var(--uno-text); font: var(--uno-size-sm)/var(--uno-leading-normal) var(--uno-font); text-align: center; word-break: keep-all; }
+.title { margin: 0; font-size: var(--uno-size-md); font-weight: 600; }
+.description { margin: 0; color: var(--uno-text-muted); }
+.action { margin-top: var(--uno-space-4); }

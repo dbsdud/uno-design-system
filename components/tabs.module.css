@@ -1,0 +1,24 @@
+.tabs { color: var(--uno-text); font: var(--uno-size-sm)/var(--uno-leading-normal) var(--uno-font); }
+.list { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -1px var(--uno-line); }
+.list button {
+  flex: none;
+  min-height: var(--uno-control-height);
+  padding: 0 var(--uno-control-pad);
+  border: 0;
+  background: transparent;
+  color: var(--uno-text-muted);
+  font: 600 var(--uno-control-size)/var(--uno-leading-tight) var(--uno-font);
+  cursor: pointer;
+  transition: color var(--uno-time-press) var(--uno-ease-out);
+}
+.list button[aria-selected="true"] { color: var(--uno-text); }
+.list button:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: -3px; border-radius: var(--uno-radius-sm); }
+@media (hover: hover) { .list button:hover { color: var(--uno-text); } }
+@media (pointer: coarse) { .list button { min-height: var(--uno-touch); } }
+
+/* 너비 100px을 기준으로 늘이고 줄인다 */
+.line { position: absolute; bottom: 0; left: 0; width: 100px; height: 2px; background: var(--uno-brand-text); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.line[data-moved] { transition: transform var(--uno-time-small) var(--uno-ease-in-out); }
+.panel { padding: var(--uno-space-4) 0; }
+.panel:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .line[data-moved] { transition: none; } }

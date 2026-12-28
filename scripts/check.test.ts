@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { contrastFailures, entryFailures, linkFailures, overrideFailures, projectCss } from "./check";
+import { contrastFailures, demoFailures, entryFailures, linkFailures, overrideFailures, projectCss, rawValueFailures } from "./check";
 
 const css = await Bun.file(new URL("../tokens/uno.css", import.meta.url)).text();
 
@@ -95,4 +95,23 @@ test("크기 값은 compact와 터치 화면에서 다시 정할 수 있다", ()
 
 test("크기 값과 이름이 비슷한 색은 여전히 두 번 선언할 수 없다", () => {
   expect(() => contrastFailures(`${css}\n.x { --uno-control-line: oklch(0.6 0 0); }`)).toThrow("두 번 선언됨");
+});
+
+test("시연이 없는 항목과 사전에 없는 시연을 잡는다", () => {
+  const index = 'const demos = {\n  button: a.B,\n  "text-field": a.C,\n  ghost: a.D,\n};';
+  expect(demoFailures(["button", "text-field", "card"], index)).toEqual(["card: 시연 없음", "ghost: 사전에 없는 시연"]);
+});
+
+test("부품에 직접 적은 색과 시간을 잡고, 되풀이하는 움직임은 넘어간다", () => {
+  const css = `.a { color: #fff; background: var(--uno-bg); }
+.b { transition: opacity 200ms ease; }
+.c { animation: spin 0.8s linear infinite; }
+.d { background: oklch(0 0 0 / 0.5); color: white; }
+/* 200ms */`;
+  expect(rawValueFailures({ "x.css": css })).toEqual(["x.css: #fff", "x.css: 200ms", "x.css: oklch(", "x.css: white"]);
+});
+
+test("기호만 있는 섹션과 띄어쓰기만 다른 별칭을 잡는다", () => {
+  expect(entryFailures({ "a.md": valid("모달", []).replace("## 움직임\n내용", "## 움직임\n- —") })).toEqual(["a.md: '움직임' 내용 없음"]);
+  expect(entryFailures({ "a.md": valid("바텀 시트", []), "b.md": valid("모달", ["바텀시트"]) })).toEqual(["b.md: '바텀시트'가 a.md와 겹침"]);
 });

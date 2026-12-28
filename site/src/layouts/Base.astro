@@ -1,0 +1,44 @@
+---
+import "../../../tokens/uno.css";
+import "./base.css";
+const { title } = Astro.props;
+const nav = [["/", "사전"], ["/colors/", "색상표"]];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:," />
+    <title>{title} · uno 디자인 시스템</title>
+    <script is:inline>
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    </script>
+  </head>
+  <body>
+    <header class="top" data-density="compact">
+      <a class="home" href="/">uno 디자인 시스템</a>
+      <nav aria-label="주요 메뉴">
+        {nav.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
+      </nav>
+      <label class="theme"><span>화면</span>
+        <select aria-label="화면 밝기">
+          <option value="">기기 설정</option>
+          <option value="light">밝게</option>
+          <option value="dark">어둡게</option>
+        </select>
+      </label>
+    </header>
+    <main><slot /></main>
+    <script>
+      const root = document.documentElement;
+      const select = document.querySelector<HTMLSelectElement>(".theme select")!;
+      select.value = root.dataset.theme ?? "";
+      select.addEventListener("change", () => {
+        if (select.value) { root.dataset.theme = select.value; localStorage.setItem("theme", select.value); }
+        else { delete root.dataset.theme; localStorage.removeItem("theme"); }
+      });
+    </script>
+  </body>
+</html>
