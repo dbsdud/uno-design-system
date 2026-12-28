@@ -8,8 +8,9 @@ const workspace = `${process.env.HOME}/workspace`;
 // 두 저장소가 고쳐지면 규칙과 상관없이 결과가 달라지므로, 문제가 있던 커밋의 복사본을 점검한다
 const copies = `${tmpdir()}/uno-acceptance`;
 const PINNED = { jansky: "9d405af", bloghub: "17f07d6" };
-const count = (text: string, pattern: RegExp) => new Set(text.match(pattern)).size;
-const cites = (text: string) => count(text, /rules\/[a-z]+\.md`?\s*[SCMBW]\d+/g) >= 3;
+// "B3, B4"나 "(M3)"처럼 경로 없이 적기도 하므로 번호로 센다. 규칙에 없는 번호는 세지 않는다
+const rules = new Set((await Promise.all([...new Bun.Glob("rules/*.md").scanSync(root)].map((f) => Bun.file(root + f).text()))).join("\n").match(/(?<=^### )[SCMBW]\d+/gm));
+const cites = (text: string) => text.includes("rules/") && new Set(text.match(/\b[SCMBW]\d+\b/g)?.filter((id) => rules.has(id))).size >= 3;
 const grouped = (text: string) => text.includes("꼭 고칠 것") && text.includes("여유 있을 때");
 
 const cases = [
