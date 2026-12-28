@@ -13,7 +13,8 @@ const current = (href: string) => (path === href ? "page" : href === "/" && path
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{title} · uno 디자인 시스템</title>
@@ -24,7 +25,7 @@ const current = (href: string) => (path === href ? "page" : href === "/" && path
   </head>
   <body>
     <header class="top" data-density="compact">
-      <a class="home" href="/" aria-label="uno 디자인 시스템">uno<span>&nbsp;디자인 시스템</span></a>
+      <a class="home" href="/" aria-label="uno 디자인 시스템"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M8 6v11a8 8 0 0 0 16 0V6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" /></svg>uno<span>&nbsp;디자인 시스템</span></a>
       <nav aria-label="주요 메뉴">
         {nav.map(([href, label]) => <a href={href} aria-current={current(href)}>{label}</a>)}
       </nav>

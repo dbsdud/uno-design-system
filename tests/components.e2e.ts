@@ -218,3 +218,22 @@ test("검색 결과가 없으면 이유와 다음 행동을 보여 준다", asyn
   await page.getByRole("button", { name: "검색어 지우기" }).click();
   await expect(page.getByRole("link", { name: /바텀 시트/ })).toBeVisible();
 });
+
+test("별점은 별 전용 색으로 채우고 진한 테두리로 바탕과 구분한다", async ({ page }) => {
+  await page.goto("/dictionary/rating/");
+  const color = (name: string) => page.evaluate((name) => { const i = document.createElement("i"); i.style.color = `var(${name})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }, name);
+  const star = page.locator("label[data-on] svg").first();
+  await expect(star).toHaveCSS("fill", await color("--uno-star"));
+  await expect(star).toHaveCSS("stroke", await color("--uno-warning"));
+  await expect(page.locator("label:not([data-on]) svg").first()).toHaveCSS("fill", "none");
+});
+
+test("상단과 브라우저 탭에 로고가 있고 청록 계열이 색상표에 쓰임과 함께 있다", async ({ page, request }) => {
+  await page.goto("/colors/");
+  await expect(page.locator(".home svg")).toBeVisible();
+  for (const rel of ["icon", "apple-touch-icon"]) {
+    const href = (await page.locator(`link[rel="${rel}"]`).getAttribute("href"))!;
+    expect((await request.get(href)).status(), rel).toBe(200);
+  }
+  for (const name of ["--uno-accent", "--uno-accent-text", "--uno-star"]) await expect(page.getByText(name, { exact: true })).toBeVisible();
+});

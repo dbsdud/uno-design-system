@@ -6,7 +6,9 @@ import { mkdir } from "node:fs/promises";
 const root = new URL("../", import.meta.url).pathname;
 const out = `${root}.local/captures`;
 await mkdir(out, { recursive: true });
-const paths = (process.argv.slice(2).length ? process.argv.slice(2) : ["/"]).map((p) => (p.startsWith("/") ? p : `/dictionary/${p}/`));
+const fullPage = process.argv.includes("--full"); // 화면 아래까지 모두 찍는다
+const names = process.argv.slice(2).filter((a) => a !== "--full");
+const paths = (names.length ? names : ["/"]).map((p) => (p.startsWith("/") ? p : `/dictionary/${p}/`));
 const server = Bun.serve({
   port: 0,
   fetch: (r) => { const { pathname } = new URL(r.url); return new Response(Bun.file(`${root}site/dist${pathname}${pathname.endsWith("/") ? "index.html" : ""}`)); },
@@ -27,7 +29,7 @@ for (const path of paths) {
         if (!response?.ok()) throw new Error(`${path}: ${response?.status()}`);
         await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
         await page.evaluate(() => document.fonts.ready);
-        const image = (await page.screenshot()).toString("base64");
+        const image = (await page.screenshot({ fullPage })).toString("base64");
         await context.close();
         return `<figure><figcaption>${["Chrome", "Safari 엔진"][i]} · ${name}</figcaption><img width="${width * 0.6}" src="data:image/png;base64,${image}"></figure>`;
       }),

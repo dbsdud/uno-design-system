@@ -3,11 +3,11 @@
   color-scheme: light dark;
 
   /* 프로젝트가 바꿀 수 있는 값: 바탕의 색조와 대표색 */
-  --uno-hue: 260;
+  --uno-hue: 285;
   --uno-tint: 0.006;
-  --uno-brand: oklch(0.55 0.2 260);
+  --uno-brand: oklch(0.5 0.21 285);
   --uno-on-brand: oklch(1 0 0);
-  --uno-brand-text: light-dark(oklch(0.5 0.19 260), oklch(0.76 0.12 260));
+  --uno-brand-text: light-dark(oklch(0.48 0.21 285), oklch(0.78 0.11 285));
 
   /* 색: 모든 프로젝트 공통 */
   --uno-selected: color-mix(in oklab, var(--uno-brand-text) 12%, var(--uno-surface)); /* 고른 조각의 옅은 바탕. 글자는 --uno-brand-text */
@@ -17,10 +17,14 @@
   --uno-control-line: light-dark(oklch(0.6 var(--uno-tint) var(--uno-hue)), oklch(0.56 var(--uno-tint) var(--uno-hue))); /* 입력란처럼 테두리로 자리를 알아보는 요소 */
   --uno-text: light-dark(oklch(0.22 var(--uno-tint) var(--uno-hue)), oklch(0.95 var(--uno-tint) var(--uno-hue)));
   --uno-text-muted: light-dark(oklch(0.48 var(--uno-tint) var(--uno-hue)), oklch(0.74 var(--uno-tint) var(--uno-hue)));
-  --uno-success: light-dark(oklch(0.48 0.1 150), oklch(0.78 0.12 150));
-  --uno-warning: light-dark(oklch(0.48 0.1 70), oklch(0.78 0.12 70));
-  --uno-danger: light-dark(oklch(0.48 0.18 25), oklch(0.78 0.12 25));
-  --uno-info: light-dark(oklch(0.48 0.1 240), oklch(0.78 0.12 240));
+  --uno-accent: oklch(0.5 0.083 200); /* 두 번째 강조. 쓰는 곳은 rules/choosing.md C12 */
+  --uno-on-accent: oklch(1 0 0);
+  --uno-accent-text: light-dark(oklch(0.5 0.083 200), oklch(0.8 0.12 200));
+  --uno-success: light-dark(oklch(0.52 0.14 150), oklch(0.76 0.17 150));
+  --uno-warning: light-dark(oklch(0.54 0.125 60), oklch(0.8 0.14 70));
+  --uno-danger: light-dark(oklch(0.55 0.21 25), oklch(0.72 0.165 25));
+  --uno-info: light-dark(oklch(0.53 0.12 240), oklch(0.76 0.135 240));
+  --uno-star: oklch(0.83 0.165 85); /* 별점을 채우는 색. 밝은 바탕에서 흐리므로 테두리를 --uno-warning으로 두른다 */
 
   /* 글자 */
   --uno-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
