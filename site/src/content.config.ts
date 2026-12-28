@@ -1,7 +1,6 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { STATUSES } from "../../scripts/check";
 
 export const collections = {
   dictionary: defineCollection({
@@ -10,6 +9,6 @@ export const collections = {
   }),
   trends: defineCollection({
     loader: glob({ pattern: "*.md", base: "../trends" }),
-    schema: z.object({ name: z.string(), status: z.enum(STATUSES), checked: z.coerce.date() }),
+    schema: z.object({ name: z.string(), adopted: z.coerce.date() }),
   }),
 };

@@ -118,8 +118,7 @@ test("기호만 있는 섹션과 띄어쓰기만 다른 별칭을 잡는다", ()
 
 const trend = `---
 name: 반투명 막대
-status: 관찰
-checked: 2026-12-28
+adopted: 2026-12-28
 ---
 ## 무엇
 내용
@@ -133,12 +132,11 @@ checked: 2026-12-28
 
 test("트렌드: 올바른 기록은 통과", () => expect(trendFailures({ "a.md": trend })).toEqual([]));
 
-test("트렌드: 빠진 항목, 없는 상태, 잘못된 날짜와 출처를 잡는다", () => {
+test("트렌드: 빠진 항목, 잘못된 날짜와 출처를 잡는다", () => {
   const f = (from: string | RegExp, to: string) => trendFailures({ "a.md": trend.replace(from, to) });
   expect(f("name: 반투명 막대\n", "")).toEqual(["a.md: 'name' 없음"]);
-  expect(f("관찰", "유행")).toEqual(["a.md: 'status'는 채택·관찰·보류·폐기 중 하나"]);
-  expect(f("2026-12-28", "2026-02-30")).toEqual(["a.md: 'checked'는 YYYY-MM-DD 날짜"]);
-  expect(f("2026-12-28", "최근")).toEqual(["a.md: 'checked'는 YYYY-MM-DD 날짜"]);
+  expect(f("2026-12-28", "2026-02-30")).toEqual(["a.md: 'adopted'는 YYYY-MM-DD 날짜"]);
+  expect(f("2026-12-28", "최근")).toEqual(["a.md: 'adopted'는 YYYY-MM-DD 날짜"]);
   expect(f("https://example.com/a", "a.md")).toEqual(["a.md: '출처'에 https 링크 필요"]);
   expect(f("## 출처", "## 참고")).toEqual(["a.md: '출처'에 https 링크 필요"]);
   expect(f("## 판단 이유\n내용", "## 판단 이유\n")).toEqual(["a.md: '판단 이유' 내용 없음"]);

@@ -91,21 +91,24 @@ export function entryFailures(files: Record<string, string>): string[] {
   return failures;
 }
 
-export const STATUSES = ["채택", "관찰", "보류", "폐기"];
+/** 트렌드 이슈의 본문과 채택한 기록이 함께 쓰는 형식 */
+export function trendBodyFailures(body: string): string[] {
+  return [
+    ...["무엇", "판단 이유"].map((section) => (hasText(body, section) ? "" : `'${section}' 내용 없음`)),
+    /^## 출처\n(?:(?!^## )[\s\S])*?\]\(https:\/\/[^)\s]+\)/m.test(body) ? "" : "'출처'에 https 링크 필요",
+  ].filter(Boolean);
+}
 
 export function trendFailures(files: Record<string, string>): string[] {
   return Object.entries(files).flatMap(([file, text]) => {
     const { meta, body } = frontmatter(text);
-    const day = text.match(/^checked: (\d{4}-\d{2}-\d{2})$/m)?.[1];
+    const day = text.match(/^adopted: (\d{4}-\d{2}-\d{2})$/m)?.[1];
     const date = new Date(`${day}T00:00:00Z`); // 2월 30일은 3월로 넘어가므로 되돌려 비교한다
-    const failures = [
+    return [
       typeof meta.name === "string" && meta.name ? "" : "'name' 없음",
-      STATUSES.includes(String(meta.status)) ? "" : `'status'는 ${STATUSES.join("·")} 중 하나`,
-      day && !Number.isNaN(+date) && date.toISOString().startsWith(day) ? "" : "'checked'는 YYYY-MM-DD 날짜",
-      ...["무엇", "판단 이유"].map((section) => (hasText(body, section) ? "" : `'${section}' 내용 없음`)),
-      /^## 출처\n(?:(?!^## )[\s\S])*?\]\(https:\/\/[^)\s]+\)/m.test(body) ? "" : "'출처'에 https 링크 필요",
-    ];
-    return failures.filter(Boolean).map((f) => `${file}: ${f}`);
+      day && !Number.isNaN(+date) && date.toISOString().startsWith(day) ? "" : "'adopted'는 YYYY-MM-DD 날짜",
+      ...trendBodyFailures(body),
+    ].filter(Boolean).map((f) => `${file}: ${f}`);
   });
 }
 
@@ -168,6 +171,6 @@ if (import.meta.main) {
     ...linkFailures({ ...entries, ...trends, ...projects, ...(await read("rules/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
   ];
   failures.forEach((f) => console.error(f));
-  console.log(failures.length ? `문제 ${failures.length}개` : `문제 없음 (사전 ${Object.keys(entries).length}개, 트렌드 ${Object.keys(trends).length}개)`);
+  console.log(failures.length ? `문제 ${failures.length}개` : `문제 없음 (사전 ${Object.keys(entries).length}개, 채택한 트렌드 ${Object.keys(trends).length}개)`);
   process.exit(failures.length ? 1 : 0);
 }

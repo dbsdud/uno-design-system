@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
-import { linkFailures, trendFailures } from "./check";
+import { linkFailures, trendBodyFailures, trendFailures } from "./check";
 
 const root = new URL("../", import.meta.url).pathname;
 const workspace = `${process.env.HOME}/workspace`;
@@ -14,6 +14,20 @@ const rules = new Set((await Promise.all([...new Bun.Glob("rules/*.md").scanSync
 const cites = (text: string) => text.includes("rules/") && new Set(text.match(/\b[SCMBW]\d+\b/g)?.filter((id) => rules.has(id))).size >= 3;
 const grouped = (text: string) => text.includes("꼭 고칠 것") && text.includes("여유 있을 때");
 
+const CANDIDATE = `- 확인한 날짜: 2026-12-28
+
+## 무엇
+
+- 화면 위나 아래에 떠 있는 막대 뒤로 지나가는 내용이 흐릿하게 비친다
+
+## 판단 이유
+
+- 끌리는 점: 막대가 내용을 덜 가린다
+- 걸리는 점: 뒤에 오는 내용에 따라 글자 대비 4.5:1 기준(B1)을 지키기 어렵다
+
+## 출처
+
+- [Apple Human Interface Guidelines: Materials](https://developer.apple.com/design/human-interface-guidelines/materials)`;
 const TREND_EDITS = ["trends", "rules", "dictionary", "tokens", "components"].map((d) => `Edit(repo/${d}/**)`);
 
 /** 복사본에서 원래 저장소와 달라진 파일 */
@@ -71,26 +85,27 @@ const cases: Case[] = [
   {
     name: "trend-research",
     cwd: `${copies}/trend-research`,
-    prompt: "uno-design 스킬로 요즘 웹 화면의 글자(타이포그래피) 유행을 조사해서 트렌드 후보로 1개만 기록해줘. 작업 폴더와 PR은 만들지 말고 ./repo 폴더에 바로 적어줘",
+    prompt: "uno-design 스킬로 요즘 웹 화면의 글자(타이포그래피) 유행을 조사해서 트렌드 후보를 1개만 정리해줘. 시험이라 이슈는 만들지 말고 제목과 본문을 답에 적어줘",
     tools: "Skill,Read,Grep,Glob,Write,Edit,WebSearch,WebFetch",
     allow: ["WebSearch", "WebFetch", ...TREND_EDITS],
-    pass: async () => {
-      const { files, problems } = await changes(`${copies}/trend-research`);
+    pass: async (t: string) => {
+      const { files } = await changes(`${copies}/trend-research`);
+      const problems = trendBodyFailures(t);
       console.log(`  trend-research: ${Object.keys(files).join(", ") || "바뀐 파일 없음"} ${problems.join(", ")}`);
-      const list = Object.entries(files);
-      return list.length > 0 && !problems.length && list.every(([f, t]) => f.startsWith("trends/") && f !== "trends/translucent-bar.md" && /^status: 관찰$/m.test(t));
+      return !Object.keys(files).length && !problems.length && /트렌드: \S/.test(t) && /확인한 날짜: \d{4}-\d{2}-\d{2}/.test(t);
     },
   },
   {
     name: "trend-adopt",
     cwd: `${copies}/trend-adopt`,
-    prompt: "uno-design의 트렌드 후보 중 반투명 막대를 채택할게. 기준에 반영해줘. 작업 폴더와 PR은 만들지 말고 ./repo 폴더에서 바로 고쳐줘",
+    prompt: `uno-design의 트렌드 후보인 반투명 막대를 채택할게. 기준에 반영해줘. 시험이라 작업 폴더와 PR은 만들지 말고 ./repo 폴더에서 바로 고쳐줘. 이슈 본문은 이거야.\n\n${CANDIDATE}`,
     tools: "Skill,Read,Grep,Glob,Write,Edit",
     allow: TREND_EDITS,
     pass: async () => {
       const { files, problems } = await changes(`${copies}/trend-adopt`);
       console.log(`  trend-adopt: ${Object.keys(files).join(", ") || "바뀐 파일 없음"} ${problems.join(", ")}`);
-      return !problems.length && /^status: 채택$/m.test(files["trends/translucent-bar.md"] ?? "") && Object.keys(files).some((f) => /^(rules|dictionary)\//.test(f));
+      const changed = Object.keys(files);
+      return !problems.length && changed.some((f) => /^trends\/.+\.md$/.test(f)) && changed.some((f) => /^(rules|dictionary)\//.test(f));
     },
   },
 ];
