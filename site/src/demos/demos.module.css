@@ -51,7 +51,6 @@
 
 .field { display: grid; gap: var(--uno-space-2); font-size: var(--uno-size-sm); font-weight: 600; }
 .field output { float: right; font-variant-numeric: tabular-nums; }
-.field select { min-height: var(--uno-control-height); padding: 0 var(--uno-space-3); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: inherit; font: var(--uno-size-md) var(--uno-font); }
 .field input[type="range"] { width: 100%; height: var(--uno-touch); margin: 0; accent-color: var(--uno-brand); }
 .stepper { display: flex; align-items: center; }
 .stepper button { min-width: var(--uno-touch); font-size: var(--uno-size-lg); }

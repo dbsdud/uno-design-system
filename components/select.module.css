@@ -1,0 +1,38 @@
+.field { display: grid; gap: var(--uno-space-1); color: var(--uno-text); font: var(--uno-control-size)/var(--uno-leading-normal) var(--uno-font); }
+.field label { font-weight: 600; }
+
+/* 브라우저 기본 화살표는 안쪽 여백을 따르지 않고 테두리에 붙는다. 기본 모양을 끄고 화살표를 직접 그린다 */
+.box { position: relative; display: grid; color: var(--uno-text); }
+.box select {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--uno-control-height);
+  margin: 0;
+  padding: 0 var(--uno-space-8) 0 var(--uno-space-3);
+  border: 1px solid var(--uno-control-line);
+  border-radius: var(--uno-radius-sm);
+  background: var(--uno-surface);
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.box::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(var(--uno-space-3) + 2px); /* 돌린 모서리가 2px쯤 튀어나온다 */
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.box select:focus-visible { border-color: var(--uno-brand-text); outline: 2px solid var(--uno-brand-text); outline-offset: -1px; }
+.box:has(:disabled) { opacity: 0.5; }
+.box select:disabled { opacity: 1; cursor: not-allowed; }
+
+/* 터치 화면: 16px보다 작으면 아이폰에서 화면이 저절로 확대되고, 44px보다 낮으면 누르기 어렵다 */
+@media (pointer: coarse) { .box select { min-height: var(--uno-touch); font-size: var(--uno-size-md); } }

@@ -121,3 +121,49 @@ test.describe("부품 조합", () => {
     await expect(page.getByRole("button", { name: "메뉴" })).toBeFocused();
   });
 });
+
+for (const name of ["보여 줄 순서", "화면 밝기"]) {
+  test(`선택 목록(${name})의 화살표가 글자와 같은 간격으로 안쪽에 있고 긴 답과 겹치지 않는다`, async ({ page }) => {
+    await page.goto("/dictionary/select/");
+    await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
+    const select = page.getByLabel(name);
+    // 브라우저 기본 화살표는 위치를 물어볼 수 없어 그려진 픽셀로 잰다
+    const gaps = async () => {
+      const png = (await select.screenshot({ scale: "css" })).toString("base64");
+      return page.evaluate(async (png) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${png}`;
+        await img.decode();
+        const canvas = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0);
+        const y = Math.round(img.height / 2) - 6;
+        const { data, width } = ctx.getImageData(0, y, img.width, 12);
+        const base = data[4 * 4]!;
+        const inked: number[] = [];
+        for (let x = 3; x < width - 3; x++) if ([...Array(12).keys()].some((r) => Math.abs(data[(r * width + x) * 4]! - base) > 60)) inked.push(x);
+        const right = inked.at(-1)!;
+        let arrow = inked.length - 1;
+        while (arrow > 0 && inked[arrow]! - inked[arrow - 1]! === 1) arrow--;
+        return { left: inked[0]!, right: width - 1 - right, beforeArrow: inked[arrow]! - inked[arrow - 1]! };
+      }, png);
+    };
+    const { left, right } = await gaps();
+    expect(right).toBeGreaterThanOrEqual(10);
+    expect(Math.abs(left - right)).toBeLessThanOrEqual(3);
+    expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(32);
+    await select.evaluate((el: HTMLSelectElement) => {
+      el.style.width = "100%";
+      el.parentElement!.style.width = "120px";
+      el.selectedOptions[0]!.textContent = "아주 길어서 칸에 다 들어가지 않는 답";
+    });
+    expect((await gaps()).beforeArrow).toBeGreaterThanOrEqual(5);
+  });
+}
+
+test("선택 목록의 높이가 입력란과 같다", async ({ page }) => {
+  await page.goto("/dictionary/text-field/");
+  const field = (await page.getByRole("textbox", { name: "이메일" }).boundingBox())!.height;
+  await page.goto("/dictionary/select/");
+  expect((await page.getByLabel("보여 줄 순서").boundingBox())!.height).toBe(field);
+});
