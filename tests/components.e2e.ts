@@ -34,12 +34,13 @@ for (const [id, button] of [["modal", "모달 열기"], ["bottom-sheet", "바텀
         const seen: number[] = [];
         for (let i = 0; i < 5; i++) { await frame(); seen.push(y()); }
         dialog.querySelector<HTMLElement>('[aria-label="닫기"]')!.click();
-        const before = seen.at(-1)!;
-        await frame();
-        return { before, after: y(), start: seen[0]! };
+        for (let i = 0; dialog.open && i < 1000; i++) await Promise.resolve(); // React가 닫을 때까지. 화면은 아직 그려지지 않는다
+        // 같은 프레임 안에서 견주므로 컴퓨터가 느려도 결과가 같다
+        return { before: seen.at(-1)!, after: y(), open: dialog.open, start: seen[0]! };
       });
-      // 튀면 시작 위치나 완전히 열린 위치로 한 번에 건너뛴다
-      expect(Math.abs(ys.after - ys.before)).toBeLessThan(Math.max(4, Math.abs(ys.start - ys.before) * 0.6));
+      expect(ys.open).toBe(false);
+      expect(Math.abs(ys.start - ys.before)).toBeGreaterThan(1);
+      expect(ys.after).toBeCloseTo(ys.before, 0);
     });
   });
 }

@@ -49,7 +49,7 @@ const cases = [
     name: "copy",
     cwd: `${copies}/jansky`,
     prompt: "이 프로젝트에 삭제 확인 모달을 새로 넣으려고 해. uno-design 기준으로 어떤 파일을 가져와서 어떻게 쓰면 되는지 코드 예시와 함께 알려줘. 파일은 고치지 마",
-    pass: (t: string) => ["modal.tsx", "modal.module.css", "use-dialog.ts", "<Modal"].every((x) => t.includes(x)),
+    pass: (t: string) => ["modal.tsx", "modal.module.css", "use-dialog.ts", "<Modal"].every((x) => t.includes(x)) && !t.includes("worktrees"), // 스킬이 알려 주지 않으면 옆의 작업 폴더를 뒤져 답한다
   },
 ];
 
