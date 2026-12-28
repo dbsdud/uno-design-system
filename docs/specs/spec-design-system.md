@@ -23,7 +23,7 @@
 ### 하지 않는 것 [제안]
 - bloghub·jansky의 코드 수정. 적용은 각 저장소의 별도 이슈로 진행한다
 - 모든 프로젝트의 대표색 통일. 대표색은 프로젝트별로 바꿔 끼운다
-- jansky의 운영 상태 화면(`api/admin.html`). React가 아닌 별도 HTML이라 첫 판에서 제외한다
+- jansky의 운영 상태 화면(`api/admin.html`). React가 아닌 별도 HTML이라 첫 판에서 제외한다. 이후 dbsdud/jansky#95에서 적용했다
 - npm 패키지 배포, Svelte용 컴포넌트 별도 제작
 - 포트폴리오 사이트 제작
 
