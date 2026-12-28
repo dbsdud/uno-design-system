@@ -1,0 +1,48 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { STATUSES } from "../../../scripts/check";
+const trends = (await getCollection("trends")).sort((a, b) => a.data.name.localeCompare(b.data.name, "ko"));
+const meaning: Record<string, string> = {
+  관찰: "지켜보는 중이에요. 아직 기준에 넣지 않았어요.",
+  채택: "규칙과 사전에 반영했어요.",
+  보류: "지금은 쓰지 않아요. 조건이 바뀌면 다시 봐요.",
+  폐기: "쓰지 않기로 했어요.",
+};
+const groups = STATUSES.map((status) => ({ status, items: trends.filter((t) => t.data.status === status) })).filter((g) => g.items.length);
+/** 목록 안에 놓이므로 본문 제목을 두 단계 낮추고, 저장소 안의 링크는 공개된 화면이 있는 사전만 남긴다 */
+const body = (html: string) =>
+  html
+    .replace(/<(\/?)h2\b/g, "<$1h4")
+    .replace(/href="\.\.\/dictionary\/([\w-]+)\.md"/g, 'href="/dictionary/$1/"')
+    .replace(/<a href="\.\.\/[^"]*">(.*?)<\/a>/g, "$1");
+---
+<Base title="트렌드" description="새로 눈에 띄는 화면 유행과, 쓰거나 쓰지 않는 이유">
+  <h1>트렌드</h1>
+  <p class="lead">새 유행을 기록하고, 고른 것만 기준에 넣어요.</p>
+  {groups.map(({ status, items }) => (
+    <section aria-labelledby={`status-${status}`}>
+      <h2 id={`status-${status}`}>{status}</h2>
+      <p class="meaning">{meaning[status]}</p>
+      {items.map(({ id, data, rendered }) => {
+        const day = data.checked.toISOString().slice(0, 10);
+        return (
+          <article aria-labelledby={id}>
+            <h3 id={id}>{data.name}</h3>
+            <p class="date"><time datetime={day}>{day.replaceAll("-", ". ")}.</time> 확인</p>
+            <Fragment set:html={body(rendered!.html)} />
+          </article>
+        );
+      })}
+    </section>
+  ))}
+</Base>
+<style>
+  .lead { margin: var(--uno-space-2) 0 var(--uno-space-6); color: var(--uno-text-muted); }
+  h2 { margin: var(--uno-space-8) 0 0; font-size: var(--uno-size-lg); }
+  .meaning, .date { margin: 0; color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
+  article { max-width: 40rem; margin-top: var(--uno-space-4); padding-top: var(--uno-space-4); border-top: 1px solid var(--uno-line); line-height: var(--uno-leading-read); }
+  h3 { margin: 0; font-size: var(--uno-size-lg); }
+  article :global(h4) { margin: var(--uno-space-4) 0 var(--uno-space-1); font-size: var(--uno-size-md); }
+  article :global(ul) { margin: 0; padding-left: 1.25em; }
+</style>
