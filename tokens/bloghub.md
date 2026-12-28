@@ -29,7 +29,7 @@ Svelte 5, Tailwind v4, shadcn-svelte를 쓴다. 기존 부품의 코드는 뼈�
 | `--card`, `--popover` | `--uno-surface` |
 | `--primary` | `--uno-brand` |
 | `--primary-foreground` | `--uno-on-brand` |
-| `--secondary`, `--muted`, `--accent` | `--uno-bg` (면 위에서), `--uno-surface` (바탕 위에서) |
+| `--secondary`, `--muted`, `--accent` | `color-mix(in oklch, var(--uno-line) 40%, var(--uno-surface))` |
 | `--muted-foreground` | `--uno-text-muted` |
 | `--destructive` | `--uno-danger` |
 | `--border`, `--input` | `--uno-line` |
@@ -43,7 +43,7 @@ Svelte 5, Tailwind v4, shadcn-svelte를 쓴다. 기존 부품의 코드는 뼈�
 
 - 초록 바탕의 흰 글자는 대비가 2.25:1이라 `rules/basics.md` B1에 못 미친다. `--uno-on-brand`로 바꾸면 8:1이다
 - 흰 바탕의 초록 글자도 같은 이유로 `--uno-brand-text`를 쓴다
-- `CLAUDE.md`의 "이모지 적극 활용" 지침은 `rules/choosing.md` C6과 어긋난다. 이 저장소를 따르라는 문구로 바꾼다
+- `CLAUDE.md`의 "이모지 아이코닉" 지침(이모지를 섹션 아이콘으로 활용)은 `rules/choosing.md` C6과 어긋난다. 이 저장소를 따르라는 문구로 바꾼다
 
 ## 승인된 예외
 

@@ -29,6 +29,7 @@
   --uno-size-xl: 1.375rem;
   --uno-size-2xl: 1.75rem;
   --uno-size-3xl: 2.5rem;
+  --uno-tracking-tight: -0.02em; /* --uno-size-2xl 이상의 제목에만 */
   --uno-leading-tight: 1.25;
   --uno-leading-normal: 1.5;
   --uno-leading-read: 1.7;
