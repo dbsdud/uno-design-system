@@ -1,6 +1,6 @@
 # jansky 대응표
 
-`web/`은 Next.js와 React이고 일반 CSS를 쓴다. `api/admin.html`은 별도 HTML이라 첫 판에서 다루지 않는다.
+`web/`은 Next.js와 React이고 일반 CSS를 쓴다. `api/admin.html`은 별도 HTML이고 아래 "운영 상태 화면"을 따른다.
 
 ## 덮어쓰는 값
 
@@ -49,11 +49,18 @@
 - 360px에서 버튼 6개가 로고 옆 한 줄에 들어가야 하므로 좌우 여백은 4px, 글자는 `--uno-size-xs`를 유지한다
 - 하단 바의 줄 사이는 `--uno-space-2`로 띄운다
 
+## 운영 상태 화면
+
+`api/admin.html`은 파일 하나로 된 별도 HTML이다. 화면 용도는 대시보드이고 `<body>`에 compact를 붙인다(dbsdud/jansky#95).
+
+- `uno.css`의 사본을 파일 안에 넣는다. 웹의 사본과 다르면 jansky의 단위 테스트가 실패하므로 둘을 함께 바꾼다
+- 밝은 화면도 지원하므로 `color-scheme`을 고정하지 않는다. `--uno-tint`는 `0.015`로 낮추고, 색조와 `--uno-brand-text`는 위와 같다
+- 외부 파일을 받지 않는다. Pretendard는 기기에 설치된 경우에만 보인다
+- 배치 격자와 실행 띠는 유실·실패를 가장 높게, 반영·성공을 중간, 그 밖을 낮게 그린다. 요약 칸은 주의·이상을 글자로도 적는다(`rules/basics.md` B5)
+
 ## 맞춰야 할 점
 
-- 글자 크기가 10px, 11px인 곳은 `rules/basics.md` B7에 따라 `--uno-size-xs` 이상으로 올린다
-- 글꼴이 `system-ui`로 시작한다. `--uno-font`로 바꾼다
-- 모서리가 3px부터 12px까지 여러 값이다. `--uno-radius-*` 가운데 하나로 맞춘다
+없음. 글자 크기, 글꼴, 모서리는 dbsdud/jansky#94와 #95에서 맞췄다.
 
 ## 승인된 예외
 
