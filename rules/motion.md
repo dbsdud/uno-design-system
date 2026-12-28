@@ -30,7 +30,10 @@
 ### M6. 도중에 바꿔도 끊기지 않게 한다
 열리는 중에 닫으면 현재 위치에서 되돌아가야 한다. 열고 닫기는 CSS `transition`으로 만들고, `@keyframes`는 되풀이하는 움직임에만 쓴다. keyframes는 도중에 뒤집으면 처음 위치로 튄다. 흔들기처럼 뒤집을 일이 없는 한 번짜리 강조는 예외다.
 
-`<dialog>`와 `popover`는 닫히면 `display: none`이 되어 `transition`만으로는 움직임이 보이지 않는다. 나타날 때의 시작 모습을 `@starting-style`에 적고, `display`와 `overlay`의 전환에 `allow-discrete`를 준다.
+`<dialog>`와 `popover`는 닫히면 `display: none`이 되어 `transition`만으로는 움직임이 보이지 않는다.
+- 나타날 때: 시작 모습을 `@starting-style`에 적는다
+- `<dialog>`를 닫을 때: 닫힌 모습을 먼저 적용하고 전환이 끝나면 `close()`를 부른다. `display`에 `allow-discrete`를 주는 방법은 Safari와 Firefox에서 움직이지 않는다(2026년 12월 확인). `components/use-dialog.ts`가 이렇게 한다
+- 메뉴와 팝오버를 닫을 때: `display`와 `overlay`에 `allow-discrete`를 준다. 움직이지 않는 브라우저에서는 바로 사라지지만, 작고 짧아서 그대로 둔다
 
 ### M7. `transform`과 `opacity`만 움직인다
 `width`, `height`, `top`, `margin`을 움직이면 주변 배치를 매번 다시 계산해 끊긴다. 색은 바꿔도 된다. 높이를 꼭 바꿔야 하면 작은 영역에만 쓴다. 체크 그리기처럼 작은 SVG의 선을 그리는 것(`stroke-dashoffset`)도 괜찮다.

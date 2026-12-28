@@ -13,3 +13,12 @@ export function place(anchor: HTMLElement, popup: HTMLElement) {
   popup.style.top = `${clamp(above ? a.top - GAP - h : a.bottom + GAP, vh - h)}px`;
   popup.style.transformOrigin = `${above ? "bottom" : "top"} ${right ? "right" : "left"}`;
 }
+
+/** 화면이 스크롤되거나 크기가 바뀌면 버튼에서 떨어지므로 닫는다. 떠 있는 요소 안의 스크롤은 그대로 둔다. 돌려준 함수로 그만둔다 */
+export function closeOnMove(popup: HTMLElement): () => void {
+  const stop = new AbortController();
+  const close = (e: Event) => { if (e.type === "resize" || !popup.contains(e.target as Node)) popup.hidePopover(); };
+  window.addEventListener("scroll", close, { capture: true, signal: stop.signal });
+  window.addEventListener("resize", close, { signal: stop.signal });
+  return () => stop.abort();
+}

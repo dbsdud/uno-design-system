@@ -11,7 +11,11 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 15_000,
   reporter: "list",
-  use: { channel: "chrome", baseURL: SITE },
+  use: { baseURL: SITE },
+  projects: [
+    { name: "chrome", use: { channel: "chrome" } },
+    { name: "safari", use: { browserName: "webkit" }, testMatch: "safari.e2e.ts" },
+  ],
   webServer: [
     { command: "bun tests/serve-site.ts", url: SITE, timeout: 90_000 },
     { command: "bun tests/next-fixture/serve.ts", url: COPY, timeout: 120_000 },

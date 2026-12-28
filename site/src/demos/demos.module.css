@@ -81,11 +81,13 @@
 @keyframes rise { 0% { opacity: 0; transform: scale(0.6); } 33%, 66% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 
 /* 띄우는 것 */
-.drawer { box-sizing: border-box; inset: 0 auto 0 0; width: min(18rem, 80vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: var(--uno-space-4) var(--uno-space-6); border: 0; background: var(--uno-surface); color: var(--uno-text); font: var(--uno-size-md) var(--uno-font); box-shadow: var(--uno-shadow-lg); transform: translateX(-100%); transition: transform var(--uno-time-panel-out) var(--uno-ease-out), opacity var(--uno-time-panel-out) var(--uno-ease-out), display var(--uno-time-panel-out) allow-discrete, overlay var(--uno-time-panel-out) allow-discrete; }
-.drawer[open] { transform: none; transition-duration: var(--uno-time-panel); }
-.drawer::backdrop { background: color-mix(in oklab, var(--uno-shade) 45%, transparent); opacity: 0; transition: opacity var(--uno-time-panel-out) var(--uno-ease-out), display var(--uno-time-panel-out) allow-discrete, overlay var(--uno-time-panel-out) allow-discrete; }
-.drawer[open]::backdrop { opacity: 1; transition-duration: var(--uno-time-panel); }
-@starting-style { .drawer[open] { transform: translateX(-100%); } .drawer[open]::backdrop { opacity: 0; } }
+.drawer { box-sizing: border-box; inset: 0 auto 0 0; width: min(18rem, 80vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: var(--uno-space-4) var(--uno-space-6); border: 0; background: var(--uno-surface); color: var(--uno-text); font: var(--uno-size-md) var(--uno-font); box-shadow: var(--uno-shadow-lg); transform: translateX(-100%); transition: transform var(--uno-time-panel-out) var(--uno-ease-out), opacity var(--uno-time-panel-out) var(--uno-ease-out); }
+.drawer[open]:not([data-closing]) { transform: none; transition-duration: var(--uno-time-panel); }
+.drawer::backdrop { background: color-mix(in oklab, var(--uno-shade) 45%, transparent); opacity: 0; transition: opacity var(--uno-time-panel-out) var(--uno-ease-out); }
+.drawer[open]:not([data-closing])::backdrop { opacity: 1; transition-duration: var(--uno-time-panel); }
+@starting-style { .drawer[open]:not([data-closing]) { transform: translateX(-100%); } .drawer[open]:not([data-closing])::backdrop { opacity: 0; } }
+
+:root:has(.drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 .help { position: relative; width: 24px; height: 24px; padding: 0; border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-full); background: transparent; color: var(--uno-text-muted); font: 600 var(--uno-size-xs) var(--uno-font); cursor: pointer; }
 .help::after { content: ""; position: absolute; inset: calc((22px - var(--uno-touch)) / 2); }
@@ -106,7 +108,7 @@
 .rows li { padding: var(--uno-space-3) 0; border-bottom: 1px solid var(--uno-line); }
 .pull { position: relative; overflow: hidden; border: 1px solid var(--uno-line); border-radius: var(--uno-radius-md); }
 .pull > p { padding: var(--uno-space-3); }
-.pull .rows { padding: 0 var(--uno-space-4); border-top: 1px solid var(--uno-line); background: var(--uno-surface); cursor: grab; touch-action: pan-up; user-select: none; transition: transform var(--uno-time-panel) var(--uno-ease-out); }
+.pull .rows { padding: 0 var(--uno-space-4); border-top: 1px solid var(--uno-line); background: var(--uno-surface); cursor: grab; touch-action: none; user-select: none; transition: transform var(--uno-time-panel) var(--uno-ease-out); }
 .pull .rows[data-dragging] { cursor: grabbing; transition: none; }
 .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--uno-radius-md); }
 .strip div, .picture { --tone: oklch(from var(--uno-brand) l c calc(h + var(--turn))); display: grid; place-items: center; background: linear-gradient(160deg, var(--tone), color-mix(in oklab, var(--tone) 60%, var(--uno-shade))); color: var(--uno-on-brand); }
@@ -201,8 +203,8 @@
 @media (prefers-reduced-motion: reduce) {
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition-property: opacity, color, background-color, border-color, visibility, display, overlay !important; }
   .calm .confetti { display: none; }
-  .calm .drawer:not([open]) { transform: none; opacity: 0; }
+  .calm .drawer:is(:not([open]), [data-closing]) { transform: none; opacity: 0; }
   .calm .popover, .calm .box { transform: none !important; }
   .calm .box[data-kind="slide"]:not([data-on]) { opacity: 0; }
-  @starting-style { .calm .drawer[open] { transform: none; opacity: 0; } .calm .popover:popover-open, .calm .stagger li { transform: none; } }
+  @starting-style { .calm .drawer[open]:not([data-closing]) { transform: none; opacity: 0; } .calm .popover:popover-open, .calm .stagger li { transform: none; } }
 }

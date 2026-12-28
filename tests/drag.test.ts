@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { project, release, rubberband } from "../components/drag";
+import { project, release, rubberband, unrubberband } from "../components/drag";
 
 const height = 400;
 
@@ -31,4 +31,8 @@ test("끝을 넘으면 점점 뻑뻑해지고 크기를 넘지 않는다", () =>
 test("예측 거리는 속도의 방향을 따른다", () => {
   expect(project(1)).toBeGreaterThan(0);
   expect(project(-1)).toBe(-project(1));
+});
+
+test("줄인 거리를 원래 거리로 되돌린다", () => {
+  for (const over of [0, 10, 150, 900]) expect(unrubberband(rubberband(over, 600), 600)).toBeCloseTo(over, 5);
 });

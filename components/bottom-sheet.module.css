@@ -15,19 +15,19 @@
   overflow: visible;
   --time: var(--sheet-time, var(--uno-time-panel-out));
   transform: translateY(100%);
-  transition: transform var(--time) var(--uno-ease-out), opacity var(--time) var(--uno-ease-out), display var(--time) allow-discrete, overlay var(--time) allow-discrete;
+  transition: transform var(--time) var(--uno-ease-out), opacity var(--time) var(--uno-ease-out);
 }
-.sheet[open] { --time: var(--sheet-time, var(--uno-time-panel)); transform: translateY(var(--sheet-y, 0px)); }
+.sheet[open]:not([data-closing]) { --time: var(--sheet-time, var(--uno-time-panel)); transform: translateY(var(--sheet-y, 0px)); }
 .sheet[data-dragging] { transition: none; user-select: none; }
 .sheet::backdrop {
   background: color-mix(in oklab, var(--uno-shade) 45%, transparent);
   opacity: 0;
-  transition: opacity var(--uno-time-panel-out) var(--uno-ease-out), display var(--uno-time-panel) allow-discrete, overlay var(--uno-time-panel) allow-discrete;
+  transition: opacity var(--uno-time-panel-out) var(--uno-ease-out);
 }
-.sheet[open]::backdrop { opacity: 1; transition-duration: var(--uno-time-panel); }
+.sheet[open]:not([data-closing])::backdrop { opacity: 1; transition-duration: var(--uno-time-panel); }
 @starting-style {
-  .sheet[open] { transform: translateY(100%); }
-  .sheet[open]::backdrop { opacity: 0; }
+  .sheet[open]:not([data-closing]) { transform: translateY(100%); }
+  .sheet[open]:not([data-closing])::backdrop { opacity: 0; }
 }
 /* 위로 당겼을 때 아래에 틈이 보이지 않게 이어 붙인다 */
 .sheet::after { content: ""; position: absolute; inset: 100% 0 auto; height: 50vh; background: inherit; }
@@ -54,10 +54,12 @@
 .close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 @media (hover: hover) { .close:hover { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); } }
 
+:root:has(.sheet[open]) { overflow: hidden; scrollbar-gutter: stable; } /* 뒤 화면이 함께 스크롤되지 않게 한다 */
+
 /* 이동 없이 흐려진다. 끌어서 닫을 때도 놓은 자리에서 사라진다 */
 @media (prefers-reduced-motion: reduce) {
   .sheet { transform: translateY(var(--sheet-y, 0px)); opacity: 0; transition-property: opacity, display, overlay; }
-  .sheet[open] { opacity: 1; }
+  .sheet[open]:not([data-closing]) { opacity: 1; }
   .close:active { transform: none; }
-  @starting-style { .sheet[open] { transform: none; opacity: 0; } }
+  @starting-style { .sheet[open]:not([data-closing]) { transform: none; opacity: 0; } }
 }

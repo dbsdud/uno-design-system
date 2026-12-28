@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "react";
 import s from "./bottom-sheet.module.css";
-import { release, rubberband } from "./drag";
+import { release, rubberband, unrubberband } from "./drag";
 import { useDialog } from "./use-dialog";
 
 type Props = { open: boolean; onClose: () => void; title: string; children: ReactNode };
@@ -25,7 +25,8 @@ export function BottomSheet({ open, onClose, title, children }: Props) {
   const start = (e: PointerEvent<HTMLElement>) => {
     if (drag.current || !open || e.button !== 0 || (e.target as Element).closest("button")) return; // 두 번째 손가락은 무시한다
     const from = new DOMMatrix(getComputedStyle(sheet()).transform).m42; // 움직이는 중에 잡아도 그 자리에서 이어진다
-    drag.current = { id: e.pointerId, startY: e.clientY, from, samples: [{ t: e.timeStamp, y: e.clientY }] };
+    const size = sheet().offsetHeight;
+    drag.current = { id: e.pointerId, startY: e.clientY, from: from < 0 ? -unrubberband(-from, size) : from, samples: [{ t: e.timeStamp, y: e.clientY }] };
     e.currentTarget.setPointerCapture(e.pointerId);
     place(from);
     sheet().dataset.dragging = "";
@@ -51,8 +52,8 @@ export function BottomSheet({ open, onClose, title, children }: Props) {
     sheet().style.setProperty("--sheet-time", `${Math.round(duration)}ms`);
     delete sheet().dataset.dragging;
     if (close && !cancelled) onClose();
-    // 닫히지 않았으면 제자리로 돌아간다. 닫혔으면 놓은 자리에서 내려가므로 그대로 둔다
-    requestAnimationFrame(() => { if (dialog.ref.current?.open && !drag.current) place(0); });
+    // 닫히지 않았으면 제자리로 돌아간다. 닫히는 중이면 놓은 자리에서 내려가므로 그대로 둔다
+    requestAnimationFrame(() => { if (dialog.ref.current && !("closing" in sheet().dataset) && !drag.current) place(0); });
   };
 
   return (

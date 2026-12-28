@@ -7,6 +7,7 @@ type Item = { id: number; message: string; action?: Action };
 
 let current: Item | null = null;
 let count = 0;
+let dismissed = 0; // 다시 붙은 Toaster가 이미 사라진 것을 또 띄우지 않게 한다
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
@@ -19,7 +20,7 @@ export function toast(message: string, { action }: { action?: Action } = {}) {
 /** 앱에 한 번만 둔다. ponytail: 모달이 열려 있으면 그 뒤에 뜬다. 창 안의 결과는 창 안에 적는다 */
 export function Toaster() {
   const item = useSyncExternalStore(subscribe, () => current, () => null);
-  const [closed, setClosed] = useState(0);
+  const [closed, setClosed] = useState(dismissed);
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const before = useRef<HTMLElement | null>(null);
@@ -30,8 +31,15 @@ export function Toaster() {
     if (region.current!.contains(document.activeElement)) before.current?.focus({ preventScroll: true });
     setHover(false);
     setFocus(false);
-    if (item) setClosed(item.id);
+    if (item) setClosed((dismissed = item.id));
   };
+
+  // 초점이 있던 버튼이 새 토스트로 바뀌며 사라지면 원래 있던 곳으로 돌려보낸다
+  useEffect(() => {
+    if (!focus || region.current!.contains(document.activeElement)) return;
+    setFocus(false);
+    if (document.activeElement === document.body) before.current?.focus({ preventScroll: true });
+  }, [item, focus]);
 
   useEffect(() => {
     if (!open || hover || focus) return;

@@ -35,15 +35,19 @@ export function Buttons() {
 export function Loading() {
   const [loading, setLoading] = useState(false);
   const [count, setCount] = useState(0);
+  const [saved, setSaved] = useState(false);
   const save = async () => {
     setLoading(true);
     setCount((n) => n + 1);
     await wait(1500);
     setLoading(false);
+    setSaved(true);
+    await wait(1000);
+    setSaved(false);
   };
   return (
     <div className={s.stack}>
-      <Button variant="primary" loading={loading} loadingLabel="저장하는 중" onClick={save}>저장하기</Button>
+      <Button variant="primary" loading={loading} loadingLabel="저장하는 중" onClick={saved ? undefined : save}><span style={{ minWidth: "4.5em" }}>{saved ? "✓ 저장됨" : "저장하기"}</span></Button>
       <p className={s.note}>저장한 횟수: {count}</p>
     </div>
   );

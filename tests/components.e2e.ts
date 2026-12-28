@@ -34,11 +34,11 @@ for (const [id, button] of [["modal", "모달 열기"], ["bottom-sheet", "바텀
         const seen: number[] = [];
         for (let i = 0; i < 5; i++) { await frame(); seen.push(y()); }
         dialog.querySelector<HTMLElement>('[aria-label="닫기"]')!.click();
-        for (let i = 0; dialog.open && i < 1000; i++) await Promise.resolve(); // React가 닫을 때까지. 화면은 아직 그려지지 않는다
+        for (let i = 0; dialog.open && !("closing" in dialog.dataset) && i < 1000; i++) await Promise.resolve(); // React가 닫을 때까지. 화면은 아직 그려지지 않는다
         // 같은 프레임 안에서 견주므로 컴퓨터가 느려도 결과가 같다
-        return { before: seen.at(-1)!, after: y(), open: dialog.open, start: seen[0]! };
+        return { before: seen.at(-1)!, after: y(), closing: "closing" in dialog.dataset, start: seen[0]! };
       });
-      expect(ys.open).toBe(false);
+      expect(ys.closing).toBe(true);
       expect(Math.abs(ys.start - ys.before)).toBeGreaterThan(1);
       expect(ys.after).toBeCloseTo(ys.before, 0);
     });
@@ -115,6 +115,19 @@ test.describe("바텀 시트 끌기", () => {
     expect(await y()).toBeGreaterThan(-60);
   });
 
+  test("위로 당겼다 놓고 돌아오는 중에 다시 잡아도 튀지 않는다", async ({ page }) => {
+    const { dialog, drag, y } = await grab(page);
+    await drag(-150);
+    const header = (await dialog.boundingBox())!;
+    await page.mouse.up();
+    await page.mouse.move(header.x + 60, header.y + 40); // 돌아오는 중인 제목 줄
+    await page.mouse.down();
+    const at = await y();
+    expect(at).toBeLessThan(-1);
+    await page.mouse.move(header.x + 60, header.y + 41);
+    expect(Math.abs((await y()) - at)).toBeLessThan(3);
+  });
+
   test("끌기가 취소되면 돌아온다", async ({ page }) => {
     const { dialog, drag, y, height } = await grab(page);
     await drag(height * 0.7);
@@ -170,6 +183,17 @@ test("입력란의 오류가 칸과 연결된다", async ({ page }) => {
   await field.blur();
   await expect(field).toHaveAttribute("aria-invalid", "true");
   await expect(field).toHaveAccessibleDescription(/@/);
+});
+
+test("부품 페이지의 코드 목록에 필요한 파일이 모두 있다", async ({ request }) => {
+  const pages = ["button", "button-loading", "text-field", "modal", "bottom-sheet", "dropdown-menu", "tabs", "toast", "snackbar", "skeleton", "empty-state", "card"];
+  for (const id of pages) {
+    const html = await (await request.get(`/dictionary/${id}/`)).text();
+    const files = [...html.matchAll(/<summary[^>]*>([^<]+)<\/summary>/g)].map((m) => m[1]!.replace(/\.tsx?$/, ""));
+    const needs = [...html.matchAll(/from (?:"|&quot;|&#34;)\.\/([\w.-]+)/g)].map((m) => m[1]!);
+    expect(files.length, id).toBeGreaterThan(1);
+    expect(files, id).toEqual(expect.arrayContaining(needs));
+  }
 });
 
 test("사전 글 속 링크는 예시 페이지의 항목으로 이동한다", async ({ page }) => {

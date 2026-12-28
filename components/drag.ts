@@ -9,6 +9,11 @@ export function rubberband(over: number, size: number): number {
   return (over * size * 0.55) / (size + 0.55 * over);
 }
 
+/** 뻑뻑하게 줄인 거리를 원래 끈 거리로 되돌린다 */
+export function unrubberband(shown: number, size: number): number {
+  return (shown * size) / (0.55 * (size - shown));
+}
+
 /** 이 속도로 놓으면 더 미끄러져 갈 거리 */
 export function project(velocity: number): number {
   return velocity * 499; // 1ms마다 0.2%씩 느려질 때의 합: 0.998 / (1 - 0.998)

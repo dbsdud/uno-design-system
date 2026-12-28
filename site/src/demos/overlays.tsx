@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../components/button";
-import { place } from "../../../components/place";
+import { closeOnMove, place } from "../../../components/place";
 import { toast, Toaster } from "../../../components/toast";
 import { useDialog } from "../../../components/use-dialog";
 import s from "./demos.module.css";
@@ -22,11 +22,14 @@ export function Drawer() {
 
 export function Popover() {
   const button = useRef<HTMLButtonElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => (open ? closeOnMove(popup.current!) : undefined), [open]);
   return (
     <div className={s.row}>
       <span>이번 주 점수 82</span>
       <button ref={button} type="button" className={s.help} popoverTarget="score-help" aria-label="점수 설명 보기">?</button>
-      <div id="score-help" popover="auto" className={s.popover} role="dialog" aria-label="점수 설명" onToggle={(e) => { if (e.newState === "open") place(button.current!, e.currentTarget); }}>
+      <div ref={popup} id="score-help" popover="auto" className={s.popover} role="dialog" aria-label="점수 설명" onToggle={(e) => { setOpen(e.newState === "open"); if (e.newState === "open") place(button.current!, e.currentTarget); }}>
         <strong>점수는 이렇게 매겨요</strong>
         <p>읽은 시간 60%, 댓글 40%를 더해 100점으로 바꿔요. 매주 월요일에 새로 계산해요.</p>
       </div>

@@ -7,7 +7,8 @@ type Props = { /** 무엇의 탭인지 */ label: string; tabs: { id: string; lab
 /** 같은 페이지 안에서 내용을 바꾼다. 주소가 바뀌면 탭 대신 링크와 aria-current="page"를 쓴다 */
 export function Tabs({ label, tabs }: Props) {
   const base = useId();
-  const [selected, setSelected] = useState(tabs[0]?.id);
+  const [chosen, setSelected] = useState(tabs[0]?.id);
+  const selected = tabs.some((t) => t.id === chosen) ? chosen : tabs[0]?.id; // 고른 탭이 없어지면 첫 탭
   const list = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);
 

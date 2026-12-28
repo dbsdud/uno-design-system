@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "./button";
 import s from "./dropdown-menu.module.css";
-import { place } from "./place";
+import { closeOnMove, place } from "./place";
 
 type Item = {
   label: string;
@@ -32,18 +32,7 @@ export function DropdownMenu({ label, items, ...rest }: Props) {
     trigger().focus({ preventScroll: true });
   };
 
-  // 화면이 스크롤되면 버튼에서 떨어지므로 닫는다. 메뉴 안의 스크롤은 그대로 둔다
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: Event) => { if (!menu.current!.contains(e.target as Node | null)) menu.current!.hidePopover(); };
-    const resize = () => menu.current!.hidePopover();
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", resize);
-    return () => {
-      window.removeEventListener("scroll", close, true);
-      window.removeEventListener("resize", resize);
-    };
-  }, [open]);
+  useEffect(() => (open ? closeOnMove(menu.current!) : undefined), [open]);
 
   const onKeyDown = (e: KeyboardEvent) => {
     const all = options();
@@ -83,7 +72,10 @@ export function DropdownMenu({ label, items, ...rest }: Props) {
           {label}
         </Button>
       </span>
-      <div ref={menu} id={id} popover="auto" role="menu" aria-label={rest["aria-label"] ?? (typeof label === "string" ? label : undefined)} className={s.menu} onKeyDown={onKeyDown} onToggle={(e) => setOpen(e.newState === "open")}>
+      <div ref={menu} id={id} popover="auto" role="menu" aria-label={rest["aria-label"] ?? (typeof label === "string" ? label : undefined)} className={s.menu} onKeyDown={onKeyDown} onToggle={(e) => {
+        setOpen(e.newState === "open");
+        if (e.newState === "closed" && document.activeElement === document.body) trigger().focus({ preventScroll: true }); // 바깥의 빈 곳을 눌러 닫았을 때
+      }}>
         {items.map((item) => (
           <button
             key={item.label}
