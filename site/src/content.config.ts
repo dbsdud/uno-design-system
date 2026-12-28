@@ -7,4 +7,8 @@ export const collections = {
     loader: glob({ pattern: "*.md", base: "../dictionary" }),
     schema: z.object({ name: z.string(), en: z.string(), aliases: z.array(z.string()), looks: z.string(), group: z.string() }),
   }),
+  trends: defineCollection({
+    loader: glob({ pattern: "*.md", base: "../trends" }),
+    schema: z.object({ name: z.string(), adopted: z.coerce.date() }),
+  }),
 };

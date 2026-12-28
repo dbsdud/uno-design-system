@@ -61,19 +61,25 @@ export function contrastFailures(css: string, overrideCss = ""): string[] {
 const FIELDS = ["name", "en", "aliases", "looks", "group"];
 const SECTIONS = ["쓸 때", "쓰지 말 때", "움직임", "접근성", "비슷한 것과의 차이"];
 
+const hasText = (body: string, section: string) =>
+  /[\p{L}\p{N}]/u.test(body.split(/^## /m).find((part) => part.startsWith(`${section}\n`))?.slice(section.length) ?? "");
+
+function frontmatter(text: string): { meta: Record<string, unknown>; body: string } {
+  const [, head = "", body = ""] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
+  return { meta: (Bun.YAML.parse(head) ?? {}) as Record<string, unknown>, body };
+}
+
 export function entryFailures(files: Record<string, string>): string[] {
   const failures: string[] = [];
   const owners = new Map<string, string>();
   for (const [file, text] of Object.entries(files)) {
-    const [, head = "", body = ""] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
-    const meta = (Bun.YAML.parse(head) ?? {}) as Record<string, unknown>;
+    const { meta, body } = frontmatter(text);
     for (const field of FIELDS) {
       const ok = field === "aliases" ? Array.isArray(meta[field]) : typeof meta[field] === "string" && meta[field];
       if (!ok) failures.push(`${file}: '${field}' 없음`);
     }
     for (const section of SECTIONS) {
-      const content = body.split(/^## /m).find((part) => part.startsWith(`${section}\n`))?.slice(section.length).trim();
-      if (!/[\p{L}\p{N}]/u.test(content ?? "")) failures.push(`${file}: '${section}' 내용 없음`);
+      if (!hasText(body, section)) failures.push(`${file}: '${section}' 내용 없음`);
     }
     for (const name of new Set([meta.name, ...(Array.isArray(meta.aliases) ? meta.aliases : [])].map(String))) {
       const key = name.replace(/\s+/g, ""); // 검색이 띄어쓰기를 무시하므로 여기서도 같은 이름으로 본다
@@ -83,6 +89,27 @@ export function entryFailures(files: Record<string, string>): string[] {
     }
   }
   return failures;
+}
+
+/** 트렌드 이슈의 본문과 채택한 기록이 함께 쓰는 형식 */
+export function trendBodyFailures(body: string): string[] {
+  return [
+    ...["무엇", "판단 이유"].map((section) => (hasText(body, section) ? "" : `'${section}' 내용 없음`)),
+    /^## 출처\n(?:(?!^## )[\s\S])*?\]\(https:\/\/[^)\s]+\)/m.test(body) ? "" : "'출처'에 https 링크 필요",
+  ].filter(Boolean);
+}
+
+export function trendFailures(files: Record<string, string>): string[] {
+  return Object.entries(files).flatMap(([file, text]) => {
+    const { meta, body } = frontmatter(text);
+    const day = text.match(/^adopted: (\d{4}-\d{2}-\d{2})$/m)?.[1];
+    const date = new Date(`${day}T00:00:00Z`); // 2월 30일은 3월로 넘어가므로 되돌려 비교한다
+    return [
+      typeof meta.name === "string" && meta.name ? "" : "'name' 없음",
+      day && !Number.isNaN(+date) && date.toISOString().startsWith(day) ? "" : "'adopted'는 YYYY-MM-DD 날짜",
+      ...trendBodyFailures(body),
+    ].filter(Boolean).map((f) => `${file}: ${f}`);
+  });
 }
 
 export function linkFailures(files: Record<string, string>, exists: (path: string) => boolean): string[] {
@@ -130,6 +157,7 @@ if (import.meta.main) {
   };
   const entries = await read("dictionary/*.md");
   const projects = await read("tokens/*.md");
+  const trends = await read("trends/*.md");
   const css = await Bun.file(`${root}tokens/uno.css`).text();
   const failures = [
     ...contrastFailures(css),
@@ -137,11 +165,12 @@ if (import.meta.main) {
       [...overrideFailures(projectCss(text)), ...contrastFailures(css, projectCss(text))].map((f) => `${file}: ${f}`),
     ),
     ...entryFailures(entries),
+    ...trendFailures(trends),
     ...demoFailures(Object.keys(entries).map((p) => posix.basename(p, ".md")), await Bun.file(`${root}site/src/demos/index.ts`).text()),
     ...rawValueFailures(await read("components/*.css")),
-    ...linkFailures({ ...entries, ...projects, ...(await read("rules/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
+    ...linkFailures({ ...entries, ...trends, ...projects, ...(await read("rules/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
   ];
   failures.forEach((f) => console.error(f));
-  console.log(failures.length ? `문제 ${failures.length}개` : `문제 없음 (사전 ${Object.keys(entries).length}개)`);
+  console.log(failures.length ? `문제 ${failures.length}개` : `문제 없음 (사전 ${Object.keys(entries).length}개, 채택한 트렌드 ${Object.keys(trends).length}개)`);
   process.exit(failures.length ? 1 : 0);
 }

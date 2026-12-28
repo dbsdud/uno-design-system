@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { contrastFailures, demoFailures, entryFailures, linkFailures, overrideFailures, projectCss, rawValueFailures } from "./check";
+import { contrastFailures, demoFailures, entryFailures, linkFailures, overrideFailures, projectCss, rawValueFailures, trendFailures } from "./check";
 
 const css = await Bun.file(new URL("../tokens/uno.css", import.meta.url)).text();
 
@@ -114,4 +114,30 @@ test("부품에 직접 적은 색과 시간을 잡고, 되풀이하는 움직임
 test("기호만 있는 섹션과 띄어쓰기만 다른 별칭을 잡는다", () => {
   expect(entryFailures({ "a.md": valid("모달", []).replace("## 움직임\n내용", "## 움직임\n- —") })).toEqual(["a.md: '움직임' 내용 없음"]);
   expect(entryFailures({ "a.md": valid("바텀 시트", []), "b.md": valid("모달", ["바텀시트"]) })).toEqual(["b.md: '바텀시트'가 a.md와 겹침"]);
+});
+
+const trend = `---
+name: 반투명 막대
+adopted: 2026-12-28
+---
+## 무엇
+내용
+
+## 판단 이유
+내용
+
+## 출처
+- [어느 글](https://example.com/a)
+`;
+
+test("트렌드: 올바른 기록은 통과", () => expect(trendFailures({ "a.md": trend })).toEqual([]));
+
+test("트렌드: 빠진 항목, 잘못된 날짜와 출처를 잡는다", () => {
+  const f = (from: string | RegExp, to: string) => trendFailures({ "a.md": trend.replace(from, to) });
+  expect(f("name: 반투명 막대\n", "")).toEqual(["a.md: 'name' 없음"]);
+  expect(f("2026-12-28", "2026-02-30")).toEqual(["a.md: 'adopted'는 YYYY-MM-DD 날짜"]);
+  expect(f("2026-12-28", "최근")).toEqual(["a.md: 'adopted'는 YYYY-MM-DD 날짜"]);
+  expect(f("https://example.com/a", "a.md")).toEqual(["a.md: '출처'에 https 링크 필요"]);
+  expect(f("## 출처", "## 참고")).toEqual(["a.md: '출처'에 https 링크 필요"]);
+  expect(f("## 판단 이유\n내용", "## 판단 이유\n")).toEqual(["a.md: '판단 이유' 내용 없음"]);
 });

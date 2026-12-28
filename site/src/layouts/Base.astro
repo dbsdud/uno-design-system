@@ -2,7 +2,7 @@
 import "../../../tokens/uno.css";
 import "./base.css";
 const { title, description = "화면 요소와 움직임을 직접 눌러 보고 골라 쓰는 사전" } = Astro.props;
-const nav = [["/", "사전"], ["/colors/", "색상표"]];
+const nav = [["/", "사전"], ["/colors/", "색상표"], ["/trends/", "트렌드"]];
 ---
 <!doctype html>
 <html lang="ko">
@@ -20,7 +20,7 @@ const nav = [["/", "사전"], ["/colors/", "색상표"]];
   </head>
   <body>
     <header class="top" data-density="compact">
-      <a class="home" href="/">uno 디자인 시스템</a>
+      <a class="home" href="/" aria-label="uno 디자인 시스템">uno<span>&nbsp;디자인 시스템</span></a>
       <nav aria-label="주요 메뉴">
         {nav.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
       </nav>

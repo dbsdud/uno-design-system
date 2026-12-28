@@ -1,0 +1,41 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+const trends = (await getCollection("trends")).sort((a, b) => +b.data.adopted - +a.data.adopted);
+/** 목록 안에 놓이므로 본문 제목을 두 단계 낮추고, 저장소 안의 링크는 공개된 화면이 있는 사전만 남긴다 */
+const body = (html: string) =>
+  html
+    .replace(/<(\/?)h2\b/g, "<$1h3")
+    .replace(/href="\.\.\/dictionary\/([\w-]+)\.md"/g, 'href="/dictionary/$1/"')
+    .replace(/<a href="\.\.\/[^"]*">(.*?)<\/a>/g, "$1");
+---
+<Base title="트렌드" description="새로 나온 화면 유행 가운데 기준에 넣은 것과 그 이유">
+  <h1>트렌드</h1>
+  <p class="lead">새 유행을 지켜보다가, 고른 것만 기준에 넣고 이유를 적어요.</p>
+  {trends.length === 0 && (
+    <div class="none">
+      <p>아직 기준에 넣은 유행이 없어요.</p>
+      <a href="/">사전 둘러보기</a>
+    </div>
+  )}
+  {trends.map(({ id, data, rendered }) => {
+    const day = data.adopted.toISOString().slice(0, 10);
+    return (
+      <article aria-labelledby={id}>
+        <h2 id={id}>{data.name}</h2>
+        <p class="date"><time datetime={day}>{day.replaceAll("-", ". ")}.</time> 채택</p>
+        <Fragment set:html={body(rendered!.html)} />
+      </article>
+    );
+  })}
+</Base>
+<style>
+  .lead { margin: var(--uno-space-2) 0 var(--uno-space-8); color: var(--uno-text-muted); }
+  .none p { margin: 0; }
+  .none a { display: inline-flex; align-items: center; min-height: var(--uno-touch); }
+  article { max-width: 40rem; margin-top: var(--uno-space-4); padding-top: var(--uno-space-4); border-top: 1px solid var(--uno-line); line-height: var(--uno-leading-read); }
+  h2 { margin: 0; font-size: var(--uno-size-lg); }
+  .date { margin: 0; color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
+  article :global(h3) { margin: var(--uno-space-4) 0 var(--uno-space-1); font-size: var(--uno-size-md); }
+  article :global(ul) { margin: 0; padding-left: 1.25em; }
+</style>
