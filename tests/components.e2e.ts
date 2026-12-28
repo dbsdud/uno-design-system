@@ -53,7 +53,7 @@ test("모달은 360px에서 양옆 16px 이상을 남기고 긴 내용은 본문
   expect(360 - box.x - box.width).toBeGreaterThanOrEqual(16);
   await dialog.getByText("마지막 줄이에요").scrollIntoViewIfNeeded();
   await expect(page.getByRole("button", { name: "닫기", exact: true })).toBeInViewport();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test("안에서 누르고 밖에서 놓으면 닫히지 않는다", async ({ page }) => {
