@@ -41,7 +41,13 @@
 | 하단 바, 속보 띠, 증시 띠 | compact: `data-density="compact"` |
 | 지역 창, 라이브 창 | 보통 |
 
-하단 바의 `min-height: 40px`와 `44px`, 직접 적은 여백은 `--uno-control-*`로 바꾼다. 띠의 높이(`--band-h`)는 그대로 둔다. 이 대응표를 쓰는 화면은 너비 639px 이하에서도 터치 화면처럼 다루므로, S10의 `(pointer: coarse)` 조건에 `(max-width: 639px)`를 더한다.
+하단 바의 `min-height: 40px`와 `44px`, 직접 적은 여백은 `--uno-control-*`로 바꾼다. 띠의 높이(`--band-h`)는 그대로 둔다.
+
+너비 639px 이하에서는 다음을 따른다.
+
+- 터치 화면의 기준을 적용한다. S10의 `(pointer: coarse)` 조건에 `(max-width: 639px)`를 더하고, 하단 바의 `--uno-control-height`도 36px로 정한다
+- 360px에서 버튼 6개가 로고 옆 한 줄에 들어가야 하므로 좌우 여백은 4px, 글자는 `--uno-size-xs`를 유지한다
+- 하단 바의 줄 사이는 `--uno-space-2`로 띄운다
 
 ## 맞춰야 할 점
 
