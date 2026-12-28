@@ -85,6 +85,12 @@ export function linkFailures(files: Record<string, string>, exists: (path: strin
   );
 }
 
+export function projectCss(markdown: string): string {
+  const css = markdown.match(/```css\n([\s\S]*?)\n```/)?.[1];
+  if (!css) throw new Error("css 코드 블록 없음");
+  return css;
+}
+
 if (import.meta.main) {
   const root = new URL("../", import.meta.url).pathname;
   const read = async (pattern: string) => {
@@ -92,10 +98,13 @@ if (import.meta.main) {
     return Object.fromEntries(await Promise.all(paths.map(async (p) => [p, await Bun.file(root + p).text()] as const)));
   };
   const entries = await read("dictionary/*.md");
+  const projects = await read("tokens/*.md");
+  const css = await Bun.file(`${root}tokens/uno.css`).text();
   const failures = [
-    ...contrastFailures(await Bun.file(`${root}tokens/uno.css`).text()),
+    ...contrastFailures(css),
+    ...Object.entries(projects).flatMap(([file, text]) => contrastFailures(css, projectCss(text)).map((f) => `${file}: ${f}`)),
     ...entryFailures(entries),
-    ...linkFailures({ ...entries, ...(await read("{rules,tokens}/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
+    ...linkFailures({ ...entries, ...projects, ...(await read("rules/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
   ];
   failures.forEach((f) => console.error(f));
   console.log(failures.length ? `문제 ${failures.length}개` : `문제 없음 (사전 ${Object.keys(entries).length}개)`);

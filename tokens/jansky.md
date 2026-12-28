@@ -1,0 +1,45 @@
+# jansky 대응표
+
+`web/`은 Next.js와 React이고 일반 CSS를 쓴다. `api/admin.html`은 별도 HTML이라 첫 판에서 다루지 않는다.
+
+## 덮어쓰는 값
+
+`tokens/uno.css`를 불러온 뒤 이 값을 덮어쓴다. 어두운 화면만 있으므로 `color-scheme`을 고정한다.
+
+```css
+:root {
+  --uno-hue: 262;
+  --uno-tint: 0.03;
+  --uno-brand: oklch(0.8 0.1 250);
+  --uno-on-brand: oklch(0.2 0.03 262);
+  --uno-brand-text: light-dark(oklch(0.5 0.13 250), oklch(0.8 0.1 250));
+  color-scheme: dark;
+}
+```
+
+## 변수 대응
+
+`web/app/globals.css`의 변수를 다음 값으로 옮긴다.
+
+| jansky 변수 | 옮길 값 |
+|---|---|
+| `--ground` | `--uno-bg` |
+| `--panel` | `--uno-surface` |
+| `--line` | `--uno-line` |
+| `--ink` | `--uno-text` |
+| `--muted` | `--uno-text-muted` |
+| `--accent` | 글자와 테두리는 `--uno-brand-text`, 채운 바탕은 `--uno-brand` |
+| `--breaking` | `--uno-danger` |
+
+- 여기서 `--accent`는 강조색이다. bloghub의 `--accent`는 연한 바탕이라 뜻이 다르다
+- 상승·하락 색(`--up`, `--down`, `--flat`)과 띠의 반투명 바탕(`--*-bg`)은 자료와 지도 위 표시를 위한 색이라 유지한다. 단 `rules/basics.md` B1과 B5는 지켜야 한다
+
+## 맞춰야 할 점
+
+- 글자 크기가 10px, 11px인 곳은 `rules/basics.md` B7에 따라 `--uno-size-xs` 이상으로 올린다
+- 글꼴이 `system-ui`로 시작한다. `--uno-font`로 바꾼다
+- 모서리가 3px부터 12px까지 여러 값이다. `--uno-radius-*` 가운데 하나로 맞춘다
+
+## 승인된 예외
+
+없음

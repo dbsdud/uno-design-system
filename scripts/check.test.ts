@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { contrastFailures, entryFailures, linkFailures } from "./check";
+import { contrastFailures, entryFailures, linkFailures, projectCss } from "./check";
 
 const css = await Bun.file(new URL("../tokens/uno.css", import.meta.url)).text();
 
@@ -62,4 +62,12 @@ test("끊어진 상대 링크를 잡는다", () => {
 test("상대 링크는 파일 위치를 기준으로 찾고 외부 주소는 건너뛴다", () => {
   const files = { "rules/a.md": "[x](../dictionary/b.md#쓸-때) [y](https://example.com)" };
   expect(linkFailures(files, (p) => p === "dictionary/b.md")).toEqual([]);
+});
+
+test("대응표에서 첫 번째 css 블록을 꺼낸다", () => {
+  expect(projectCss("# 제목\n```css\n:root { --uno-hue: 1; }\n```\n```css\n두 번째\n```")).toBe(":root { --uno-hue: 1; }");
+});
+
+test("css 블록이 없으면 오류를 낸다", () => {
+  expect(() => projectCss("# 제목")).toThrow("css");
 });
