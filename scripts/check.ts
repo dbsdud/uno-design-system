@@ -5,11 +5,12 @@ type Mode = "light" | "dark";
 
 const BACKGROUNDS = ["--uno-bg", "--uno-surface"];
 const PAIRS: [foreground: string, background: string, min: number][] = [
-  ...["text", "text-muted", "brand-text", "success", "warning", "danger", "info"].flatMap((name) =>
+  ...["text", "text-muted", "brand-text", "accent-text", "success", "warning", "danger", "info"].flatMap((name) =>
     BACKGROUNDS.map((bg): [string, string, number] => [`--uno-${name}`, bg, 4.5]),
   ),
   ...BACKGROUNDS.map((bg): [string, string, number] => ["--uno-control-line", bg, 3]),
   ["--uno-on-brand", "--uno-brand", 4.5],
+  ["--uno-on-accent", "--uno-accent", 4.5],
   ["--uno-brand-text", "--uno-selected", 4.5],
 ];
 const OVERRIDABLE = ["--uno-hue", "--uno-tint", "--uno-brand", "--uno-on-brand", "--uno-brand-text"];
