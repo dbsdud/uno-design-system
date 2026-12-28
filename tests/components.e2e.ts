@@ -178,6 +178,13 @@ test("사전 글 속 링크는 예시 페이지의 항목으로 이동한다", a
   await expect(page.getByRole("heading", { level: 1 })).toContainText("팝오버");
 });
 
+test("360px에서 상단 메뉴가 한 줄에 들어간다", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+  await page.goto("/");
+  expect((await page.locator(".top").boundingBox())!.height).toBeLessThan(70);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
 test("검색 결과가 없으면 이유와 다음 행동을 보여 준다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox").fill("없는요소");

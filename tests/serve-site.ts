@@ -4,7 +4,7 @@ import { $ } from "bun";
 const root = new URL("../", import.meta.url).pathname;
 await $`bunx astro build --root site`.cwd(root).quiet();
 Bun.serve({
-  port: 4401,
+  port: Number(process.env.PORT ?? 4401),
   async fetch(request) {
     const { pathname } = new URL(request.url);
     const file = Bun.file(`${root}site/dist${pathname}${pathname.endsWith("/") ? "index.html" : ""}`);

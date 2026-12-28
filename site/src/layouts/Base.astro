@@ -22,8 +22,8 @@ const nav = [["/", "사전"], ["/colors/", "색상표"]];
       <nav aria-label="주요 메뉴">
         {nav.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
       </nav>
-      <label class="theme">화면
-        <select>
+      <label class="theme"><span>화면</span>
+        <select aria-label="화면 밝기">
           <option value="">기기 설정</option>
           <option value="light">밝게</option>
           <option value="dark">어둡게</option>
