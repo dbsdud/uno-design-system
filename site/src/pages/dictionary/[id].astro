@@ -8,7 +8,9 @@ export async function getStaticPaths() {
 }
 const { entry } = Astro.props;
 const { name, en, aliases, looks } = entry.data;
-const html = entry.rendered!.html.replace(/href="([\w-]+)\.md"/g, 'href="/dictionary/$1/"');
+const html = entry.rendered!.html
+  .replace(/href="([\w-]+)\.md"/g, 'href="/dictionary/$1/"')
+  .replace(/<h2[\s\S]*?(?=<h2|$)/g, "<section>$&</section>"); // 제목과 내용을 한 칸으로 묶어 나란히 놓는다
 
 const sources = Object.fromEntries(
   Object.entries(import.meta.glob<string>(["../../../../components/*.{ts,tsx,css}"], { query: "?raw", import: "default", eager: true })).map(([path, code]) => [path.split("/").at(-1)!, code]),
@@ -45,9 +47,12 @@ const files = sources[main] ? collect(main) : [];
   h1 span { color: var(--uno-text-muted); font-size: var(--uno-size-lg); font-weight: 400; letter-spacing: 0; }
   .looks { margin: var(--uno-space-2) 0 var(--uno-space-6); color: var(--uno-text-muted); }
   .demo { position: relative; padding: var(--uno-space-8) var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-lg); background: var(--uno-surface); }
-  article, .code { max-width: 40rem; line-height: var(--uno-leading-read); }
-  article :global(h2), .code h2 { margin: var(--uno-space-8) 0 var(--uno-space-2); font-size: var(--uno-size-lg); }
-  article :global(ul) { margin: 0; padding-left: 1.25em; }
+  article { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--uno-space-8) var(--uno-space-12); margin-top: var(--uno-space-12); }
+  article, .code { line-height: var(--uno-leading-read); }
+  .code { margin-top: var(--uno-space-12); }
+  article :global(h2), .code h2 { margin: 0 0 var(--uno-space-3); font-size: var(--uno-size-xl); line-height: var(--uno-leading-tight); }
+  article :global(ul) { display: grid; gap: var(--uno-space-2); margin: 0; padding: 0; list-style: none; }
+  article :global(li) { padding-top: var(--uno-space-2); border-top: 1px solid var(--uno-line); }
   article :global(code), .code p code { font-size: 0.875em; }
   details { border-top: 1px solid var(--uno-line); }
   summary { min-height: var(--uno-touch); line-height: var(--uno-touch); cursor: pointer; font-size: var(--uno-size-sm); }

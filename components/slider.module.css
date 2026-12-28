@@ -1,0 +1,50 @@
+.field { display: grid; grid-template-columns: 1fr auto; align-items: baseline; color: var(--uno-text); font: var(--uno-control-size)/var(--uno-leading-normal) var(--uno-font); }
+.field label { font-weight: 600; }
+.field output { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 막대와 손잡이는 브라우저마다 다르게 생겨 직접 그린다. 막대의 채운 길이는 부품이 넘기는 --at(0~1)으로 정한다 */
+.field input {
+  --knob: 20px;
+  --fill: calc(var(--knob) / 2 + var(--at) * (100% - var(--knob))); /* 손잡이 가운데까지 채운다 */
+  --track: linear-gradient(to right, var(--uno-brand) var(--fill), color-mix(in oklab, var(--uno-text) 16%, var(--uno-surface)) var(--fill)) center / 100% 6px no-repeat;
+  grid-column: 1 / -1;
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--uno-touch);
+  margin: 0;
+  border-radius: var(--uno-radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.field input::-webkit-slider-runnable-track { height: var(--knob); border-radius: var(--uno-radius-full); background: var(--track); }
+.field input::-moz-range-track { height: var(--knob); border-radius: var(--uno-radius-full); background: var(--track); }
+.field input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  border: 3px solid var(--uno-surface);
+  border-radius: var(--uno-radius-full);
+  background: var(--uno-brand);
+  box-shadow: 0 0 0 1px var(--uno-control-line), var(--uno-shadow-sm);
+  transition: transform var(--uno-time-press) var(--uno-ease-out);
+}
+.field input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  border: 3px solid var(--uno-surface);
+  border-radius: var(--uno-radius-full);
+  background: var(--uno-brand);
+  box-shadow: 0 0 0 1px var(--uno-control-line), var(--uno-shadow-sm);
+  transition: transform var(--uno-time-press) var(--uno-ease-out);
+}
+.field input:active::-webkit-slider-thumb { transform: scale(1.15); }
+.field input:active::-moz-range-thumb { transform: scale(1.15); }
+.field input:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: 0; }
+.field input:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .field input:active::-webkit-slider-thumb { transform: none; }
+  .field input:active::-moz-range-thumb { transform: none; }
+}

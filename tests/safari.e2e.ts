@@ -167,3 +167,51 @@ test("선택 목록의 높이가 입력란과 같다", async ({ page }) => {
   await page.goto("/dictionary/select/");
   expect((await page.getByLabel("보여 줄 순서").boundingBox())!.height).toBe(field);
 });
+
+test("Pretendard가 설치되지 않아도 내려받아 보여 준다", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => [...document.fonts].filter((f) => f.family.includes("Pretendard Variable") && f.status === "loaded").length)).toBeGreaterThan(0);
+});
+
+test("슬라이더의 막대와 손잡이를 직접 그리고, 키보드로 옮기면 채운 길이가 따라간다", async ({ page }) => {
+  await page.goto("/dictionary/slider/");
+  await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
+  const slider = page.getByRole("slider", { name: "소리 크기" });
+  expect(await slider.evaluate((el) => getComputedStyle(el).appearance)).toBe("none");
+  const at = () => slider.evaluate((el) => getComputedStyle(el).getPropertyValue("--at").trim());
+  expect(await at()).toBe("0.6");
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  expect(await at()).toBe("0.61");
+  await expect(page.getByText("61", { exact: true })).toBeVisible();
+});
+
+test("고른 상태는 어느 요소든 대표색으로 보인다", async ({ page }) => {
+  const color = (name: string) => page.evaluate((name) => { const i = document.createElement("i"); i.style.color = `var(${name})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }, name);
+  await page.goto("/dictionary/chip/");
+  const chip = page.locator('[aria-pressed="true"]').first();
+  await expect(chip).toHaveCSS("color", await color("--uno-brand-text"));
+  await expect(chip).toHaveCSS("background-color", await color("--uno-selected"));
+  await page.goto("/dictionary/segmented-control/");
+  await expect(page.locator("label", { has: page.getByRole("radio", { name: "주" }) })).toHaveCSS("color", await color("--uno-brand-text"));
+  await page.goto("/dictionary/checkbox/");
+  await expect(page.locator("input:checked").first()).toHaveCSS("background-color", await color("--uno-brand"));
+});
+
+test("검색창의 지우기 버튼은 글자가 있을 때만 나오고 누르면 비우고 초점을 남긴다", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("searchbox");
+  const clear = page.getByRole("button", { name: "검색어 비우기" });
+  await expect(clear).toBeHidden();
+  await box.fill("버튼");
+  await clear.click();
+  await expect(box).toHaveValue("");
+  await expect(box).toBeFocused();
+  await expect(clear).toBeHidden();
+});
+
+test("사전 항목 화면에서도 상단에 사전이 현재 위치로 보인다", async ({ page }) => {
+  await page.goto("/dictionary/slider/");
+  await expect(page.getByRole("navigation").getByRole("link", { name: "사전" })).toHaveAttribute("aria-current", "true");
+});

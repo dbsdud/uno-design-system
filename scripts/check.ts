@@ -10,6 +10,7 @@ const PAIRS: [foreground: string, background: string, min: number][] = [
   ),
   ...BACKGROUNDS.map((bg): [string, string, number] => ["--uno-control-line", bg, 3]),
   ["--uno-on-brand", "--uno-brand", 4.5],
+  ["--uno-brand-text", "--uno-selected", 4.5],
 ];
 const OVERRIDABLE = ["--uno-hue", "--uno-tint", "--uno-brand", "--uno-on-brand", "--uno-brand-text"];
 const RESIZABLE = ["--uno-control-height", "--uno-control-size", "--uno-control-pad"]; // compact와 터치 화면에서 다시 정한다
@@ -24,17 +25,27 @@ function declarations(css: string): Record<string, string> {
   return vars;
 }
 
-function luminance(vars: Record<string, string>, name: string, mode: Mode): number {
+type Lab = [L: number, a: number, b: number];
+
+function lab(vars: Record<string, string>, name: string, mode: Mode): Lab {
+  const mix = (vars[name] ?? "").match(/^color-mix\(in oklab, var\((--uno-[\w-]+)\) (\d+)%, var\((--uno-[\w-]+)\)\)$/);
+  if (mix) {
+    const [x, y] = [lab(vars, mix[1]!, mode), lab(vars, mix[3]!, mode)];
+    const share = Number(mix[2]) / 100;
+    return x.map((v, i) => v * share + y[i]! * (1 - share)) as Lab;
+  }
   const value = (vars[name] ?? "").replace(/var\((--uno-[\w-]+)\)/g, (_, ref: string) => vars[ref] ?? "");
   const pair = value.match(/^light-dark\(\s*(oklch\([^)]*\))\s*,\s*(oklch\([^)]*\))\s*\)$/);
   const color = pair ? pair[mode === "light" ? 1 : 2]! : value;
   const match = color.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
   if (!match) throw new Error(`${name}: 해석할 수 없는 색 '${value}'`);
-
-  // OKLCH → 선형 sRGB → 상대 휘도 (https://bottosson.github.io/posts/oklab/)
   const [L, C, H] = match.slice(1).map(Number) as [number, number, number];
-  const a = C * Math.cos((H * Math.PI) / 180);
-  const b = C * Math.sin((H * Math.PI) / 180);
+  return [L, C * Math.cos((H * Math.PI) / 180), C * Math.sin((H * Math.PI) / 180)];
+}
+
+/** OKLab → 선형 sRGB → 상대 휘도 (https://bottosson.github.io/posts/oklab/) */
+function luminance(vars: Record<string, string>, name: string, mode: Mode): number {
+  const [L, a, b] = lab(vars, name, mode);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;

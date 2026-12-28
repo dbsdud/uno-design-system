@@ -5,3 +5,4 @@
 - 설계와 결정: `docs/specs/spec-design-system.md`
 - 이어서 할 메모: `.local/HANDOFF.md` (깃 제외, main 체크아웃 폴더에만 둔다)
 - 실행 도구: Bun 1.5
+- 화면을 바꾸면 테스트와 별개로 `bun scripts/capture.ts <항목>`의 그림을 직접 보고 모양, 간격, 균형을 확인한다

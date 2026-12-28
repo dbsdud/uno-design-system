@@ -11,6 +11,8 @@ import * as waiting from "./waiting";
 /** 복사해 쓰는 부품(components/). 움직임 줄이기를 스스로 지켜야 한다 */
 export const copyable: Record<string, ComponentType> = {
   button: parts.Buttons,
+  select: inputs.Select,
+  slider: inputs.Slider,
   "text-field": parts.Fields,
   modal: parts.Modals,
   "bottom-sheet": parts.Sheets,
@@ -32,8 +34,6 @@ export const demos: Record<string, ComponentType> = {
   chip: inputs.Chips,
   rating: inputs.Rating,
   "segmented-control": inputs.Segmented,
-  select: inputs.Select,
-  slider: inputs.Slider,
   stepper: inputs.Stepper,
   switch: inputs.Switches,
 

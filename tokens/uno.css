@@ -10,6 +10,7 @@
   --uno-brand-text: light-dark(oklch(0.5 0.19 260), oklch(0.76 0.12 260));
 
   /* 색: 모든 프로젝트 공통 */
+  --uno-selected: color-mix(in oklab, var(--uno-brand-text) 12%, var(--uno-surface)); /* 고른 조각의 옅은 바탕. 글자는 --uno-brand-text */
   --uno-bg: light-dark(oklch(0.98 var(--uno-tint) var(--uno-hue)), oklch(0.17 var(--uno-tint) var(--uno-hue)));
   --uno-surface: light-dark(oklch(1 0 0), oklch(0.215 var(--uno-tint) var(--uno-hue)));
   --uno-line: light-dark(oklch(0.91 var(--uno-tint) var(--uno-hue)), oklch(0.31 var(--uno-tint) var(--uno-hue)));
