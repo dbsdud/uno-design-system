@@ -3,18 +3,25 @@ import { posix } from "node:path";
 
 type Mode = "light" | "dark";
 
-const MIN_CONTRAST = 4.5;
-const PAIRS: [text: string, background: string][] = [
-  ...["text", "text-muted", "brand-text", "success", "warning", "danger", "info"].flatMap(
-    (t): [string, string][] => [[`--uno-${t}`, "--uno-bg"], [`--uno-${t}`, "--uno-surface"]],
+const BACKGROUNDS = ["--uno-bg", "--uno-surface"];
+const PAIRS: [foreground: string, background: string, min: number][] = [
+  ...["text", "text-muted", "brand-text", "success", "warning", "danger", "info"].flatMap((name) =>
+    BACKGROUNDS.map((bg): [string, string, number] => [`--uno-${name}`, bg, 4.5]),
   ),
-  ["--uno-on-brand", "--uno-brand"],
+  ...BACKGROUNDS.map((bg): [string, string, number] => ["--uno-control-line", bg, 3]),
+  ["--uno-on-brand", "--uno-brand", 4.5],
 ];
+const OVERRIDABLE = ["--uno-hue", "--uno-tint", "--uno-brand", "--uno-on-brand", "--uno-brand-text"];
 
-const declarations = (css: string): Record<string, string> =>
-  Object.fromEntries(
-    [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--uno-[\w-]+)\s*:\s*([^;}]+)/g)].map((m) => [m[1]!, m[2]!.trim()]),
-  );
+function declarations(css: string): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const [, name, value] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--uno-[\w-]+)\s*:\s*([^;}]+)/g)) {
+    // 선택자를 구분하지 않으므로 두 번 적으면 한쪽 화면의 문제를 놓친다
+    if (vars[name!]) throw new Error(`${name}: 두 번 선언됨. 화면별 값은 light-dark()로 적는다`);
+    vars[name!] = value!.trim();
+  }
+  return vars;
+}
 
 function luminance(vars: Record<string, string>, name: string, mode: Mode): number {
   const value = (vars[name] ?? "").replace(/var\((--uno-[\w-]+)\)/g, (_, ref: string) => vars[ref] ?? "");
@@ -41,11 +48,11 @@ function luminance(vars: Record<string, string>, name: string, mode: Mode): numb
 export function contrastFailures(css: string, overrideCss = ""): string[] {
   const vars = { ...declarations(css), ...declarations(overrideCss) };
   return (["light", "dark"] as const).flatMap((mode) =>
-    PAIRS.flatMap(([text, background]) => {
-      const x = luminance(vars, text, mode);
+    PAIRS.flatMap(([foreground, background, min]) => {
+      const x = luminance(vars, foreground, mode);
       const y = luminance(vars, background, mode);
       const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-      return ratio < MIN_CONTRAST ? [`${mode} ${text}/${background} ${ratio.toFixed(2)}`] : [];
+      return ratio < min ? [`${mode} ${foreground}/${background} ${ratio.toFixed(2)}`] : [];
     }),
   );
 }
@@ -85,6 +92,12 @@ export function linkFailures(files: Record<string, string>, exists: (path: strin
   );
 }
 
+export function overrideFailures(css: string): string[] {
+  return Object.keys(declarations(css))
+    .filter((name) => !OVERRIDABLE.includes(name))
+    .map((name) => `${name}는 프로젝트에서 바꿀 수 없음`);
+}
+
 export function projectCss(markdown: string): string {
   const css = markdown.match(/```css\n([\s\S]*?)\n```/)?.[1];
   if (!css) throw new Error("css 코드 블록 없음");
@@ -102,7 +115,9 @@ if (import.meta.main) {
   const css = await Bun.file(`${root}tokens/uno.css`).text();
   const failures = [
     ...contrastFailures(css),
-    ...Object.entries(projects).flatMap(([file, text]) => contrastFailures(css, projectCss(text)).map((f) => `${file}: ${f}`)),
+    ...Object.entries(projects).flatMap(([file, text]) => 
+      [...overrideFailures(projectCss(text)), ...contrastFailures(css, projectCss(text))].map((f) => `${file}: ${f}`),
+    ),
     ...entryFailures(entries),
     ...linkFailures({ ...entries, ...projects, ...(await read("rules/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
   ];

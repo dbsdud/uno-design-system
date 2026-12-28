@@ -32,8 +32,14 @@ Svelte 5, Tailwind v4, shadcn-svelte를 쓴다. 기존 부품의 코드는 뼈�
 | `--secondary`, `--muted`, `--accent` | `color-mix(in oklch, var(--uno-line) 40%, var(--uno-surface))` |
 | `--muted-foreground` | `--uno-text-muted` |
 | `--destructive` | `--uno-danger` |
-| `--border`, `--input` | `--uno-line` |
+| `--border` | `--uno-line` |
+| `--input` | `--uno-control-line` |
 | `--ring` | `--uno-brand-text` |
+| `--sidebar` | `--uno-surface` |
+| `--sidebar-foreground`, `--sidebar-accent-foreground` | `--uno-text` |
+| `--sidebar-primary`, `--sidebar-primary-foreground`, `--sidebar-ring` | 본문의 `--primary`, `--primary-foreground`, `--ring`과 같게 |
+| `--sidebar-accent` | `--accent`와 같게 |
+| `--sidebar-border` | `--uno-line` |
 | `--radius` | `--uno-radius-md` |
 
 - 여기서 `--accent`는 마우스를 올렸을 때의 연한 바탕이다. jansky의 `--accent`는 강조색이라 뜻이 다르다

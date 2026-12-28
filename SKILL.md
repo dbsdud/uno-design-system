@@ -32,7 +32,7 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 
 1. `rules/screens.md`로 화면 용도를 정한다. 섞였으면 영역별로 정한다
 2. `rules/choosing.md`로 요소를 고르고 해당 사전 항목의 "쓰지 말 때"를 확인한다
-3. 움직임은 `rules/motion.md` M1의 세 이유에 해당할 때만 넣는다
+3. 움직임은 `rules/motion.md` M1에 해당할 때만 넣는다
 4. `tokens/<프로젝트>.md`가 있으면 색과 변수 대응을 따른다. 없으면 `tokens/uno.css`를 그대로 쓰고, 대표색을 정해야 하면 사용자에게 묻는다
 5. 프로젝트의 기술에 맞춰 구현한다. 색과 시간은 직접 적지 않고 `--uno-*`에서 가져온다
 6. `rules/basics.md`와 `rules/copy.md`로 스스로 확인한다

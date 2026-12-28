@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { contrastFailures, entryFailures, linkFailures, projectCss } from "./check";
+import { contrastFailures, entryFailures, linkFailures, overrideFailures, projectCss } from "./check";
 
 const css = await Bun.file(new URL("../tokens/uno.css", import.meta.url)).text();
 
@@ -70,4 +70,21 @@ test("대응표에서 첫 번째 css 블록을 꺼낸다", () => {
 
 test("css 블록이 없으면 오류를 낸다", () => {
   expect(() => projectCss("# 제목")).toThrow("css");
+});
+
+test("같은 변수를 두 번 선언하면 오류를 낸다", () => {
+  const twice = ":root{--uno-brand:oklch(0.9 0 0)} .dark{--uno-brand:oklch(0.3 0 0)}";
+  expect(() => contrastFailures(css, twice)).toThrow("--uno-brand");
+});
+
+test("입력란 테두리가 바탕과 3:1보다 흐리면 잡는다", () => {
+  const f = contrastFailures(css, ":root{--uno-control-line:light-dark(oklch(0.91 0 0), oklch(0.31 0 0))}");
+  expect(f.filter((x) => x.includes("--uno-control-line")).length).toBe(4);
+});
+
+test("프로젝트는 대표색과 색조만 바꿀 수 있다", () => {
+  expect(overrideFailures(":root{--uno-hue:150;--uno-tint:0.01;--uno-brand:oklch(0.5 0 0);--uno-space-4:2rem;--uno-brnad:x}")).toEqual([
+    "--uno-space-4는 프로젝트에서 바꿀 수 없음",
+    "--uno-brnad는 프로젝트에서 바꿀 수 없음",
+  ]);
 });

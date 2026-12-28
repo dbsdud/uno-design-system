@@ -13,6 +13,7 @@
   --uno-bg: light-dark(oklch(0.98 var(--uno-tint) var(--uno-hue)), oklch(0.17 var(--uno-tint) var(--uno-hue)));
   --uno-surface: light-dark(oklch(1 0 0), oklch(0.215 var(--uno-tint) var(--uno-hue)));
   --uno-line: light-dark(oklch(0.91 var(--uno-tint) var(--uno-hue)), oklch(0.31 var(--uno-tint) var(--uno-hue)));
+  --uno-control-line: light-dark(oklch(0.6 var(--uno-tint) var(--uno-hue)), oklch(0.56 var(--uno-tint) var(--uno-hue))); /* 입력란처럼 테두리로 자리를 알아보는 요소 */
   --uno-text: light-dark(oklch(0.22 var(--uno-tint) var(--uno-hue)), oklch(0.95 var(--uno-tint) var(--uno-hue)));
   --uno-text-muted: light-dark(oklch(0.48 var(--uno-tint) var(--uno-hue)), oklch(0.74 var(--uno-tint) var(--uno-hue)));
   --uno-success: light-dark(oklch(0.48 0.1 150), oklch(0.78 0.12 150));
