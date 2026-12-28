@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { posix } from "node:path";
+
 type Mode = "light" | "dark";
 
 const MIN_CONTRAST = 4.5;
@@ -47,10 +50,54 @@ export function contrastFailures(css: string, overrideCss = ""): string[] {
   );
 }
 
+const FIELDS = ["name", "en", "aliases", "looks", "group"];
+const SECTIONS = ["쓸 때", "쓰지 말 때", "움직임", "접근성", "비슷한 것과의 차이"];
+
+export function entryFailures(files: Record<string, string>): string[] {
+  const failures: string[] = [];
+  const owners = new Map<string, string>();
+  for (const [file, text] of Object.entries(files)) {
+    const [, head = "", body = ""] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
+    const meta = (Bun.YAML.parse(head) ?? {}) as Record<string, unknown>;
+    for (const field of FIELDS) {
+      const ok = field === "aliases" ? Array.isArray(meta[field]) : typeof meta[field] === "string" && meta[field];
+      if (!ok) failures.push(`${file}: '${field}' 없음`);
+    }
+    for (const section of SECTIONS) {
+      const content = body.split(/^## /m).find((part) => part.startsWith(`${section}\n`))?.slice(section.length).trim();
+      if (!content) failures.push(`${file}: '${section}' 내용 없음`);
+    }
+    for (const name of new Set([meta.name, ...(Array.isArray(meta.aliases) ? meta.aliases : [])].map(String))) {
+      const owner = owners.get(name);
+      if (owner) failures.push(`${file}: '${name}'가 ${owner}와 겹침`);
+      else owners.set(name, file);
+    }
+  }
+  return failures;
+}
+
+export function linkFailures(files: Record<string, string>, exists: (path: string) => boolean): string[] {
+  return Object.entries(files).flatMap(([file, text]) =>
+    [...text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)]
+      .map((m) => m[1]!)
+      .filter((link) => !/^[a-z]+:/i.test(link) && !exists(posix.join(posix.dirname(file), link)))
+      .map((link) => `${file}: ${link} 없음`),
+  );
+}
+
 if (import.meta.main) {
   const root = new URL("../", import.meta.url).pathname;
-  const failures = contrastFailures(await Bun.file(`${root}tokens/uno.css`).text());
+  const read = async (pattern: string) => {
+    const paths = [...new Bun.Glob(pattern).scanSync(root)].sort();
+    return Object.fromEntries(await Promise.all(paths.map(async (p) => [p, await Bun.file(root + p).text()] as const)));
+  };
+  const entries = await read("dictionary/*.md");
+  const failures = [
+    ...contrastFailures(await Bun.file(`${root}tokens/uno.css`).text()),
+    ...entryFailures(entries),
+    ...linkFailures({ ...entries, ...(await read("{rules,tokens}/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
+  ];
   failures.forEach((f) => console.error(f));
-  console.log(failures.length ? `문제 ${failures.length}개` : "문제 없음");
+  console.log(failures.length ? `문제 ${failures.length}개` : `문제 없음 (사전 ${Object.keys(entries).length}개)`);
   process.exit(failures.length ? 1 : 0);
 }
