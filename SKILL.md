@@ -19,7 +19,7 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 | `dictionary/*.md` | 요소와 움직임 사전. 항목 하나에 파일 하나 |
 | `trends/*.md` | 채택한 유행과 이유. 지켜보는 후보는 이 저장소의 `트렌드` 이슈에 있다 |
 | `tokens/uno.css` | 색·글자·간격·움직임 값 |
-| `components/*.tsx` | 복사해 쓰는 React 부품 10종. 파일 이름이 사전 항목과 같다. 스낵바는 `toast.tsx`, 버튼 로딩은 `button.tsx`에 있다 |
+| `components/*.tsx` | 복사해 쓰는 React 부품 11종. 파일 이름이 사전 항목과 같다. 스낵바는 `toast.tsx`, 버튼 로딩은 `button.tsx`에 있다 |
 | `tokens/<프로젝트>.md` | 프로젝트별 색, 변수 대응, 승인된 예외 |
 
 요청에 맞는 절차 하나를 따른다. 사전은 필요한 항목만 읽는다.

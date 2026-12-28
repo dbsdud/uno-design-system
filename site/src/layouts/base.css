@@ -9,15 +9,13 @@ h1 { margin: 0; font-size: var(--uno-size-2xl); line-height: var(--uno-leading-t
 .top .home { color: var(--uno-text); font-weight: 700; }
 .top nav { display: flex; gap: var(--uno-space-4); }
 .top nav a[aria-current] { color: var(--uno-text); font-weight: 600; box-shadow: inset 0 -2px var(--uno-brand-text); }
-.theme { margin-left: auto; color: var(--uno-text-muted); }
-.theme select { min-height: var(--uno-control-height); margin-left: var(--uno-space-1); padding: 0 var(--uno-space-2); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: var(--uno-text); font: inherit; }
+.theme { display: flex; align-items: center; gap: var(--uno-space-1); margin-left: auto; color: var(--uno-text-muted); }
 @media (max-width: 30rem) {
   .top, .top nav { column-gap: var(--uno-space-2); }
   .home span, .theme span { display: none; }
 }
 @media (pointer: coarse) {
-  .top a, .theme select { min-height: var(--uno-touch); min-width: var(--uno-touch); }
-  .theme select { font-size: var(--uno-size-md); }
+  .top a { min-height: var(--uno-touch); min-width: var(--uno-touch); }
 }
 
 /* 공유 요소 전환 시연: 사진만 이어서 움직인다 */

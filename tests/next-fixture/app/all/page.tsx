@@ -6,12 +6,13 @@ import { Card } from "../../uno/components/card";
 import { DropdownMenu } from "../../uno/components/dropdown-menu";
 import { EmptyState } from "../../uno/components/empty-state";
 import { Modal } from "../../uno/components/modal";
+import { Select } from "../../uno/components/select";
 import { Skeleton } from "../../uno/components/skeleton";
 import { Tabs } from "../../uno/components/tabs";
 import { TextField } from "../../uno/components/text-field";
 import { toast, Toaster } from "../../uno/components/toast";
 
-/** 10종을 모두 불러오고, 예시 페이지에 없는 조합(시트 안의 확인 창, 줄어드는 탭)을 시험한다 */
+/** 11종을 모두 불러오고, 예시 페이지에 없는 조합(시트 안의 확인 창, 줄어드는 탭)을 시험한다 */
 export default function All() {
   const [sheet, setSheet] = useState(false);
   const [modal, setModal] = useState(false);
@@ -23,6 +24,7 @@ export default function All() {
       <Button onClick={() => toast("지웠어요", { action: { label: "되돌리기", onClick: () => {} } })}>지우기</Button>
       <Tabs label="예" tabs={tabs} />
       <TextField label="이름" />
+      <Select label="순서"><option>최신순</option></Select>
       <Card title="카드">내용</Card>
       <EmptyState title="비었어요" />
       <Skeleton />

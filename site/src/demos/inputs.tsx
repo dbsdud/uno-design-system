@@ -1,3 +1,4 @@
+import { Select as SelectField } from "../../../components/select";
 import { useRef, useState } from "react";
 import { Button } from "../../../components/button";
 import s from "./demos.module.css";
@@ -95,10 +96,9 @@ export function Segmented() {
 export function Select() {
   return (
     <div className={s.narrow}>
-      <label className={s.field}>
-        <span>보여 줄 순서</span>
-        <select defaultValue="최신순">{["추천순", "최신순", "인기순", "댓글 많은 순"].map((name) => <option key={name}>{name}</option>)}</select>
-      </label>
+      <SelectField label="보여 줄 순서" defaultValue="최신순">
+        {["추천순", "최신순", "인기순", "댓글 많은 순"].map((name) => <option key={name}>{name}</option>)}
+      </SelectField>
     </div>
   );
 }
