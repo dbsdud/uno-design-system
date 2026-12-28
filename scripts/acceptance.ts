@@ -5,6 +5,7 @@ const root = new URL("../", import.meta.url).pathname;
 const workspace = `${process.env.HOME}/workspace`;
 const count = (text: string, pattern: RegExp) => new Set(text.match(pattern)).size;
 const cites = (text: string) => count(text, /rules\/[a-z]+\.md`?\s*[SCMBW]\d+/g) >= 3;
+const grouped = (text: string) => text.includes("꼭 고칠 것") && text.includes("여유 있을 때");
 
 const cases = [
   {
@@ -12,14 +13,14 @@ const cases = [
     cwd: `${workspace}/jansky`,
     target: "web/app/RegionPopup.tsx",
     prompt: "uno-design 스킬로 web/app/RegionPopup.tsx의 지역 팝업을 점검해줘",
-    pass: (t: string) => cites(t) && /(RegionPopup\.tsx|globals\.css):\d+/.test(t),
+    pass: (t: string) => cites(t) && grouped(t) && /(RegionPopup\.tsx|globals\.css):\d+/.test(t) && /maplibre|물려받/i.test(t),
   },
   {
     name: "ac2",
     cwd: `${workspace}/bloghub`,
     target: "apps/web/src/lib/components/PostAnalysisModal.svelte",
     prompt: "uno-design 스킬로 apps/web/src/lib/components/PostAnalysisModal.svelte를 점검해줘",
-    pass: (t: string) => cites(t) && /PostAnalysisModal\.svelte:\d+/.test(t),
+    pass: (t: string) => cites(t) && grouped(t) && /PostAnalysisModal\.svelte:\d+/.test(t) && t.includes("max-w-lg"),
   },
   {
     name: "ac3",
