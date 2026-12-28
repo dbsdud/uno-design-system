@@ -26,7 +26,7 @@ const collect = (file: string, found: string[] = []): string[] => {
 const main = `${shared[entry.id] ?? entry.id}.tsx`;
 const files = sources[main] ? collect(main) : [];
 ---
-<Base title={name}>
+<Base title={name} description={looks}>
   <p class="back"><a href="/">사전</a></p>
   <h1>{name} <span lang="en">{en}</span></h1>
   <p class="looks">{looks}{aliases.length > 0 && ` · 다른 이름: ${aliases.join(", ")}`}</p>

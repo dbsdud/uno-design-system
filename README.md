@@ -37,6 +37,8 @@ bun install
 bun run site   # http://localhost:4321
 ```
 
+공개 주소는 https://design.hwang.uno 다. main이 바뀌면 Cloudflare Pages가 `bun run build`로 `site/dist`를 만들어 올린다. 빌드 환경에는 `BUN_VERSION`을 `mise.toml`과 같은 버전으로 정한다.
+
 ## 검사
 
 ```bash
