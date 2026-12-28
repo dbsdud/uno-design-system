@@ -1,0 +1,66 @@
+/* 이 파일이 색·글자·간격·움직임 값의 원본이다. 프로젝트는 첫 묶음만 덮어쓴다. */
+:root {
+  color-scheme: light dark;
+
+  /* 프로젝트가 바꿀 수 있는 값: 바탕의 색조와 대표색 */
+  --uno-hue: 260;
+  --uno-tint: 0.006;
+  --uno-brand: oklch(0.55 0.2 260);
+  --uno-on-brand: oklch(1 0 0);
+  --uno-brand-text: light-dark(oklch(0.5 0.19 260), oklch(0.76 0.12 260));
+
+  /* 색: 모든 프로젝트 공통 */
+  --uno-bg: light-dark(oklch(0.98 var(--uno-tint) var(--uno-hue)), oklch(0.17 var(--uno-tint) var(--uno-hue)));
+  --uno-surface: light-dark(oklch(1 0 0), oklch(0.215 var(--uno-tint) var(--uno-hue)));
+  --uno-line: light-dark(oklch(0.91 var(--uno-tint) var(--uno-hue)), oklch(0.31 var(--uno-tint) var(--uno-hue)));
+  --uno-text: light-dark(oklch(0.22 var(--uno-tint) var(--uno-hue)), oklch(0.95 var(--uno-tint) var(--uno-hue)));
+  --uno-text-muted: light-dark(oklch(0.48 var(--uno-tint) var(--uno-hue)), oklch(0.74 var(--uno-tint) var(--uno-hue)));
+  --uno-success: light-dark(oklch(0.48 0.1 150), oklch(0.78 0.12 150));
+  --uno-warning: light-dark(oklch(0.48 0.1 70), oklch(0.78 0.12 70));
+  --uno-danger: light-dark(oklch(0.48 0.18 25), oklch(0.78 0.12 25));
+  --uno-info: light-dark(oklch(0.48 0.1 240), oklch(0.78 0.12 240));
+
+  /* 글자 */
+  --uno-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --uno-size-xs: 0.75rem;
+  --uno-size-sm: 0.875rem;
+  --uno-size-md: 1rem;
+  --uno-size-lg: 1.125rem;
+  --uno-size-xl: 1.375rem;
+  --uno-size-2xl: 1.75rem;
+  --uno-size-3xl: 2.5rem;
+  --uno-leading-tight: 1.25;
+  --uno-leading-normal: 1.5;
+  --uno-leading-read: 1.7;
+
+  /* 간격과 모양 */
+  --uno-space-1: 0.25rem;
+  --uno-space-2: 0.5rem;
+  --uno-space-3: 0.75rem;
+  --uno-space-4: 1rem;
+  --uno-space-6: 1.5rem;
+  --uno-space-8: 2rem;
+  --uno-space-12: 3rem;
+  --uno-space-16: 4rem;
+  --uno-radius-sm: 6px;
+  --uno-radius-md: 10px;
+  --uno-radius-lg: 16px;
+  --uno-radius-full: 9999px;
+  --uno-touch: 44px;
+  --uno-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06);
+  --uno-shadow-lg: 0 12px 32px oklch(0 0 0 / 0.16);
+
+  /* 움직임: 닫힘(-out)은 열림보다 짧다 */
+  --uno-time-press: 100ms;
+  --uno-time-small: 160ms;
+  --uno-time-small-out: 120ms;
+  --uno-time-panel: 240ms;
+  --uno-time-panel-out: 180ms;
+  --uno-time-screen: 360ms;
+  --uno-time-screen-out: 260ms;
+  --uno-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --uno-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
