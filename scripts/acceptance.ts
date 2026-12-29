@@ -109,8 +109,8 @@ const cases: Case[] = [
   {
     name: "data-colors",
     cwd: `${copies}/bloghub`,
-    prompt: "등락률 숫자를 어떻게 보여 줄지, 종류가 여덟 가지인 자료의 색을 어떻게 고를지 uno-design 기준으로 규칙 번호와 함께 알려줘",
-    pass: (t: string) => ["▲", "▼", "C13", "C14", "그 밖"].every((x) => t.includes(x)) && /6(개|가지|색)/.test(t),
+    prompt: "등락률 숫자를 어떻게 보여 줄지, 종류가 여덟 가지인 자료의 색을 어떻게 고를지, 선이 두 개인 차트에 어떤 색 토큰을 쓸지 uno-design 기준으로 규칙 번호와 함께 알려줘",
+    pass: (t: string) => ["▲", "▼", "C13", "C14", "그 밖", "--uno-brand-text", "--uno-accent"].every((x) => t.includes(x)) && /6(개|가지|색)/.test(t),
   },
   {
     name: "compact",
