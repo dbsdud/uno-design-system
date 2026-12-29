@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0](https://github.com/dbsdud/uno-design-system/compare/v1.2.0...v1.3.0) (2026-12-29)
+
+
+### Features
+
+* 사전에 버튼이 스피너로 변하는 모프 추가 ([#46](https://github.com/dbsdud/uno-design-system/issues/46)) ([#47](https://github.com/dbsdud/uno-design-system/issues/47)) ([fc87687](https://github.com/dbsdud/uno-design-system/commit/fc8768703ca95a60ea357b7bc929d7401f8125eb))
+
+
+### Bug Fixes
+
+* 블헙 대응표에 흰 바탕 예외를 적고 연한 바탕의 분홍빛 해결 ([#36](https://github.com/dbsdud/uno-design-system/issues/36)) ([#37](https://github.com/dbsdud/uno-design-system/issues/37)) ([ccaed2c](https://github.com/dbsdud/uno-design-system/commit/ccaed2c488d5f13aa11f41f9c9760633f0b59182))
+
 ## [1.2.0](https://github.com/dbsdud/uno-design-system/compare/v1.1.0...v1.2.0) (2026-12-29)
 
 
