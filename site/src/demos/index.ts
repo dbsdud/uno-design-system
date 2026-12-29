@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 import * as data from "./data";
 import * as fields from "./fields";
+import * as screens from "./screens";
 import * as inputs from "./inputs";
 import * as layout from "./layout";
+import * as intro from "./intro";
 import * as motion from "./motion";
 import * as overlays from "./overlays";
 import * as parts from "./parts";
@@ -66,6 +68,17 @@ export const demos: Record<string, ComponentType> = {
   "bar-chart": data.BarChart,
   "radar-chart": data.RadarChart,
 
+  "bottom-tab-bar": screens.TabBar,
+  "sticky-header": screens.StickyHeader,
+  "floating-button": screens.FloatingButton,
+  "bottom-action": screens.BottomAction,
+  "coach-mark": screens.CoachMark,
+  onboarding: screens.Onboarding,
+  breadcrumb: intro.Breadcrumb,
+  hero: intro.Hero,
+  carousel: intro.Carousel,
+  "bento-grid": intro.Bento,
+  "typing-effect": intro.TypingEffect,
   avatar: layout.Avatar,
   link: layout.Link,
   pagination: layout.Pagination,

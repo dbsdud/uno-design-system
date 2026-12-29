@@ -1,7 +1,7 @@
 ---
 name: 드롭다운 메뉴
 en: Dropdown Menu
-aliases: [더보기 메뉴, 컨텍스트 메뉴]
+aliases: [더보기 메뉴, 컨텍스트 메뉴, 케밥 메뉴, 미트볼 메뉴]
 looks: 버튼을 누르면 할 일 목록이 펼쳐지는 것
 group: 띄우는 창·알림
 ---

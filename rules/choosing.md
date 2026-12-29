@@ -22,6 +22,11 @@
 | 항목끼리 크기 견주기 | [막대 차트](../dictionary/bar-chart.md) | 0에서 시작하지 않는 막대, 레이더 차트 |
 | 점수 5~8개의 전체 모양 | [레이더 차트](../dictionary/radar-chart.md) | 단위가 다른 값을 한데 겹치기 |
 | 본 자리로 돌아와야 하는 긴 목록 | [페이지네이션](../dictionary/pagination.md) | 무한 스크롤 |
+| 휴대폰에서 자주 오가는 화면 3~5개 | [하단 탭바](../dictionary/bottom-tab-bar.md) | 햄버거 메뉴 안에 숨기기 |
+| 휴대폰에서 화면을 끝맺는 일 하나 | [하단 고정 버튼](../dictionary/bottom-action.md) | 플로팅 버튼 |
+| 긴 목록에서 새로 만들기 | [플로팅 버튼](../dictionary/floating-button.md) | 버튼 여러 개를 띄우기 |
+| 새로 생긴 기능 하나를 알림 | [코치마크](../dictionary/coach-mark.md) | 화면을 막고 차례로 설명하기 |
+| 쓰기 전에 정해야 할 것이 있음 | [온보딩](../dictionary/onboarding.md) | 기능 설명만 넘겨 보게 하기 |
 | 입력 항목이 5개 이상 | 별도 페이지 | 모달, 바텀 시트 |
 
 ### C1. 물어보기 전에 되돌릴 수 있게 만든다

@@ -1,7 +1,7 @@
 ---
 name: 드로어
 en: Drawer
-aliases: [서랍, 사이드 패널]
+aliases: [서랍, 사이드 패널, 햄버거 메뉴]
 looks: 화면 옆에서 밀려 나오는 판
 group: 띄우는 창·알림
 ---

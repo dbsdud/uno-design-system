@@ -61,6 +61,7 @@ export const thumbs: Record<string, string> = {
   "bottom-sheet": phone(rows([20, 32]) + line("M50 52v31a9 9 0 0 0 9 9h42a9 9 0 0 0 9-9V52a8 8 0 0 0-8-8H58a8 8 0 0 0-8 8Z", "sb") + bar(72, 49, 16, "m", 3) + bar(60, 60, 30, "k") + box(60, 74, 40, 11, "p", 4)),
   banner: page(box(32, 20, 96, 20, "warn", 5) + bar(40, 27, 42, "k") + box(100, 24, 22, 12, "s", 3) + rows([52, 64, 76], 38, 78)),
   "floating-panel": page(rows([24, 36, 48, 60, 72], 34, 56) + box(80, 38, 64, 52, "sb") + bar(88, 45, 26, "k") + box(88, 57, 48, 25, "q", 4)),
+  "coach-mark": box(98, 14, 30, 22, "q", 6) + icon("M7 4h10v16l-5-4-5 4Z", 104, 16, 0.750, "l") + line("M113 41l6 7h-12Z", "l") + box(34, 47, 94, 38, "k", 7) + bar(44, 56, 60, "wt") + bar(44, 70, 34, "wt"),
   drawer: page(bar(84, 26, 40) + bar(84, 40, 30) + line("M30 12H70V88H30a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6Z", "sb") + each([26, 40, 54], (y, i) => bar(33, y, 28 - i * 4, i ? "m" : "k"))),
   "dropdown-menu": box(36, 12, 48, 22) + bar(44, 20, 20) + line("M70 21l4 4 4-4") + box(36, 39, 88, 50, "sb") + box(41, 44, 78, 13, "m", 4) + bar(48, 47.500, 38, "k") + bar(48, 63, 46) + bar(48, 76, 30, "d"),
   modal: page(box(24, 12, 112, 76, "shade") + box(48, 26, 64, 48, "sb") + bar(58, 36, 34, "k") + bar(58, 47, 44) + box(80, 58, 24, 10, "p", 3)),
@@ -82,6 +83,15 @@ export const thumbs: Record<string, string> = {
   link: bar(26, 32, 60) + text(112, 40, "색상표", "b", 14) + line("M92 45h40", "lb") + bar(26, 58, 106) + bar(26, 72, 70),
   pagination: line("M22 50l-5 5 5 5M138 50l5 5-5 5") + each([1, 2, 3, 4], (n) => (n === 2 ? box(57, 42, 24, 26, "q", 6) : "") + text(43 + (n - 1) * 26, 60, `${n}`, n === 2 ? "b" : "u", 14)) + each([20, 31], (y, i) => bar(34, y - 6, 92 - i * 20)),
   sidebar: page(line("M62 12V88", "hair") + box(29, 32, 28, 13, "q", 4) + each([22, 36, 52, 66], (y, i) => bar(33, y, 20, i === 1 ? "p" : "m", 5)) + bar(72, 24, 34, "k") + rows([40, 52, 64], 72, 54)),
+  "bottom-tab-bar": phone(rows([20, 32, 44]) + line("M50 70H110", "hair") + each([0, 1, 2, 3], (i) => dot(59 + i * 14, 78, 3.500, i ? "m" : "b") + bar(55 + i * 14, 84, 8, i ? "m" : "b", 2.500))),
+  "sticky-header": page(line("M24 34H136", "hair") + bar(32, 20, 24, "k") + dot(126, 23, 4, "u") + rows([44, 56, 68], 34, 84)) + arrow(148, 40, 0, 34),
+  breadcrumb: text(30, 55, "홈", "u") + line("M45 45l5 5-5 5", "lm") + text(70, 55, "여행", "u") + line("M91 45l5 5-5 5", "lm") + text(118, 55, "제주", "k"),
+  hero: page(bar(38, 26, 84, "k", 9) + bar(50, 41, 60, "k", 9) + bar(52, 57, 56) + box(62, 68, 36, 13, "p", 4)),
+  carousel: box(-8, 24, 32, 52, "s", 7) + box(32, 18, 72, 64, "q", 7) + bar(42, 66, 38, "p") + box(112, 24, 60, 52, "s", 7) + line("M124 44l6 6-6 6"),
+  "bento-grid": box(24, 12, 66, 48, "q", 6) + box(96, 12, 40, 21, "s", 5) + box(96, 39, 40, 21, "s", 5) + box(24, 66, 36, 22, "s", 5) + box(66, 66, 70, 22, "s", 5) + bar(34, 24, 32, "p"),
+  "floating-button": phone(rows([20, 32, 44, 56, 68])) + dot(96, 76, 10, "p") + line("M96 71v10M91 76h10", "lw"),
+  "bottom-action": phone(rows([20, 32, 44, 56]) + line("M50 68H110", "hair") + box(56, 73, 48, 13, "p", 4)),
+  onboarding: phone(each([0, 1, 2], (i) => bar(58 + i * 15, 17, 13, i < 1 ? "p" : "m", 4)) + bar(58, 30, 36, "k") + box(58, 42, 20, 12, "q", 6) + box(82, 42, 20, 12, "s", 6) + box(58, 58, 20, 12, "s", 6) + box(58, 76, 44, 11, "p", 4)),
 
   // 표·차트
   table: box(24, 14, 112, 72) + line("M24 32H136M24 50H136M24 68H136", "hair") + each([0, 1, 2, 3], (i) => bar(32, 20 + i * 18, i ? 34 : 18, i ? "k" : "m") + bar(88 - (i % 2) * 6, 20 + i * 18, 12 + (i % 2) * 6) + bar(116 - (i % 3) * 4, 20 + i * 18, 12 + (i % 3) * 4)),
@@ -125,5 +135,6 @@ export const thumbs: Record<string, string> = {
   slide: box(20, 28, 44, 44, "ghost", 8) + box(46, 28, 44, 44, "ghost", 8) + box(76, 28, 44, 44, "p", 8) + arrow(126, 50, 18, 0),
   spring: line("M20 78C44 78 46 22 66 22S84 58 100 50 124 48 140 48", "lb") + line("M20 48H140", "dashm"),
   stagger: each([0, 1, 2], (i) => `<g opacity="${1 - i * 0.330}">${box(34, 16 + i * 25 + i * i * 2, 92, 18, "q")}${bar(42, 22 + i * 25 + i * i * 2, 48 - i * 8, "p")}</g>`),
+  "typing-effect": text(68, 56, "안녕하세", "k", 20) + line("M112 38v24", "lb"),
   "tab-indicator": line("M24 62H136", "hair") + bar(32, 36, 24) + bar(68, 36, 24) + bar(104, 36, 24, "k") + bar(30, 59, 28, "ghost", 4) + bar(102, 59, 28, "p", 4) + arrow(66, 76, 28, 0),
 };

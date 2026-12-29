@@ -365,3 +365,125 @@ test("간편 로그인 버튼은 크기가 모두 같다", async ({ page }) => {
   expect(sizes.length).toBeGreaterThan(1);
   expect(new Set(sizes).size).toBe(1);
 });
+
+const openDemo = async (page: import("@playwright/test").Page, id: string) => {
+  await page.goto(`/dictionary/${id}/`);
+  await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
+  return page.getByRole("region", { name: "시연" });
+};
+
+test("하단 탭바는 내용을 밀어도 제자리에 있고 지금 화면을 알린다", async ({ page }) => {
+  const demo = await openDemo(page, "bottom-tab-bar");
+  const nav = demo.getByRole("navigation");
+  const before = await nav.boundingBox();
+  await demo.getByRole("region").evaluate((el) => { el.scrollTop = 200; });
+  expect(await nav.boundingBox()).toEqual(before);
+  await nav.getByRole("link", { name: "검색" }).click();
+  await expect(nav.locator("[aria-current=page]")).toHaveText("검색");
+  for (const link of await nav.getByRole("link").all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+test("고정 헤더는 내리면 숨고 올리면 나타나며, 초점이 있으면 숨지 않는다", async ({ page }) => {
+  const demo = await openDemo(page, "sticky-header");
+  const box = demo.getByRole("region");
+  const shown = () => box.evaluate((el) => el.querySelector("header")!.getBoundingClientRect().bottom > el.getBoundingClientRect().top + 10);
+  const scroll = (top: number) => box.evaluate((el, y) => { el.scrollTop = y; }, top);
+  await scroll(200);
+  await expect.poll(shown).toBe(false);
+  await scroll(150);
+  await expect.poll(shown).toBe(true);
+  await scroll(260);
+  await expect.poll(shown).toBe(false);
+  await box.getByRole("button", { name: "검색" }).focus();
+  await expect.poll(shown).toBe(true);
+  await scroll(400);
+  await page.waitForTimeout(400);
+  expect(await shown()).toBe(true);
+});
+
+test("브레드크럼은 지금 위치를 알리고 360px에서는 바로 위 단계만 보인다", async ({ browser }) => {
+  for (const width of [1100, 360]) {
+    const page = await (await browser.newContext({ viewport: { width, height: 700 } })).newPage();
+    const nav = (await openDemo(page, "breadcrumb")).getByRole("navigation");
+    await expect(nav.getByRole("link")).toHaveText(width === 360 ? ["제주"] : ["홈", "여행", "제주"]);
+    if (width > 360) await expect(nav.locator("[aria-current=page]")).toHaveText("바다가 보이는 카페");
+    await page.close();
+  }
+});
+
+test("캐러셀은 저절로 넘어가지 않고 버튼으로 넘기며 끝에서도 초점을 잃지 않는다", async ({ page }) => {
+  const demo = await openDemo(page, "carousel");
+  const strip = demo.getByRole("region");
+  const left = () => strip.evaluate((el) => el.scrollLeft);
+  await page.waitForTimeout(1500);
+  expect(await left()).toBe(0);
+  const next = demo.getByRole("button", { name: "다음" });
+  await expect(demo.getByRole("button", { name: "이전" })).toHaveAttribute("aria-disabled", "true");
+  await expect(demo.getByRole("button", { name: "이전" })).toHaveCSS("opacity", "0.4");
+  await next.focus();
+  for (let i = 0; i < 8 && (await next.getAttribute("aria-disabled")) !== "true"; i++) { const at = await left(); await next.press("Enter"); await expect.poll(left).toBeGreaterThan(at); await page.waitForTimeout(500); }
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await expect(next).toBeFocused();
+});
+
+test("벤토 그리드는 360px에서 읽는 순서대로 한 줄이 된다", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 360, height: 700 } })).newPage();
+  const boxes = await (await openDemo(page, "bento-grid")).getByRole("listitem").evaluateAll((els) => els.map((el) => { const { x, y } = el.getBoundingClientRect(); return { x, y }; }));
+  expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
+  expect(boxes.map((b) => b.y)).toEqual(boxes.map((b) => b.y).toSorted((a, b) => a - b));
+});
+
+test("플로팅 버튼과 하단 고정 버튼은 마지막 내용을 가리지 않는다", async ({ page }) => {
+  for (const [id, name] of [["floating-button", "글쓰기"], ["bottom-action", "구매하기"]] as const) {
+    const demo = await openDemo(page, id);
+    const box = demo.getByRole("region");
+    await box.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const button = (await demo.getByRole("button", { name }).boundingBox())!;
+    const last = (await box.locator("[data-last]").boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(button.y);
+  }
+});
+
+test("코치마크는 하던 일을 막지 않고, 닫으면 다시 뜨지 않으며 초점이 대상으로 간다", async ({ page }) => {
+  for (const close of ["button", "Escape"]) {
+    const demo = await openDemo(page, "coach-mark");
+    const mark = demo.getByRole("dialog");
+    await expect(mark).toBeVisible();
+    const target = demo.getByRole("button", { name: "저장한 글" });
+    if (close === "button") await mark.getByRole("button", { name: "알겠어요" }).click();
+    else { await mark.getByRole("button").focus(); await page.keyboard.press("Escape"); }
+    await expect(mark).toBeHidden();
+    await expect(target).toBeFocused();
+    await target.click();
+    await expect(mark).toBeHidden();
+  }
+});
+
+test("온보딩은 단계를 알리고 고른 것을 기억하며 언제든 건너뛸 수 있다", async ({ page }) => {
+  const demo = await openDemo(page, "onboarding");
+  await demo.getByRole("button", { name: "여행" }).click();
+  await demo.getByRole("button", { name: "다음" }).click();
+  await expect(demo.getByRole("heading")).toBeFocused();
+  await expect(demo).toContainText("3단계 중 2단계");
+  await demo.getByRole("button", { name: "이전" }).click();
+  await expect(demo.getByRole("button", { name: "여행" })).toHaveAttribute("aria-pressed", "true");
+  await demo.getByRole("button", { name: "건너뛰기" }).click();
+  await expect(demo).toContainText("나중에 설정에서");
+});
+
+test("타이핑 효과는 자리를 밀지 않고 한 번만 쓰며, 전체 글은 처음부터 읽힌다", async ({ page, browser }) => {
+  const demo = await openDemo(page, "typing-effect");
+  const line = demo.locator("[data-typing]");
+  const full = (await line.locator("[data-full]").textContent())!;
+  const shown = line.locator("[data-shown]");
+  const height = (await line.boundingBox())!.height;
+  await demo.getByRole("button", { name: "다시 보기" }).click();
+  await expect.poll(async () => (await shown.textContent())!.length).toBeLessThan(full.length);
+  expect((await line.boundingBox())!.height).toBe(height);
+  await expect(shown).toHaveText(full);
+  await page.waitForTimeout(800);
+  await expect(shown).toHaveText(full);
+  const calm = await openDemo(await (await browser.newContext({ reducedMotion: "reduce" })).newPage(), "typing-effect");
+  await calm.getByRole("button", { name: "다시 보기" }).click();
+  await expect(calm.locator("[data-shown]")).toHaveText(full, { timeout: 100 });
+});
