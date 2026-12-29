@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/dbsdud/uno-design-system/compare/v1.3.0...v1.4.0) (2026-12-29)
+
+
+### Features
+
+* 사전에 표, 차트, 페이지네이션 등 요소 13개 추가 ([#48](https://github.com/dbsdud/uno-design-system/issues/48)) ([#51](https://github.com/dbsdud/uno-design-system/issues/51)) ([031ce97](https://github.com/dbsdud/uno-design-system/commit/031ce972b0cbaf3e5b133114d7ccebcd8d8667d7))
+* 사전에 하단 탭바, 히어로, 캐러셀 등 요소 11개 추가 ([#49](https://github.com/dbsdud/uno-design-system/issues/49)) ([#53](https://github.com/dbsdud/uno-design-system/issues/53)) ([4027396](https://github.com/dbsdud/uno-design-system/commit/4027396345e6042861ed4ec3a7f83fd3301804d3))
+
 ## [1.3.0](https://github.com/dbsdud/uno-design-system/compare/v1.2.0...v1.3.0) (2026-12-29)
 
 
