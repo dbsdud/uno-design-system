@@ -1,0 +1,8 @@
+.box { position: relative; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--uno-space-2); padding-block: var(--uno-space-1); }
+.added { border-color: var(--uno-brand-text); background: var(--uno-selected); color: var(--uno-brand-text); }
+/* 이미 고른 것은 값이므로 언제나 보인다 */
+.box[data-show="focus"]:not(:focus-within) .chips > :not([data-kept]) { display: none; }
+.box[data-show="focus"]:not(:focus-within) .chips:not(:has([data-kept])) { display: none; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) { .chips { row-gap: var(--uno-space-3); } } /* 44px로 넓힌 누르는 영역이 줄끼리 겹치지 않게 한다 */

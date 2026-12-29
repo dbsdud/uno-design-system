@@ -215,3 +215,54 @@ test("사전 항목 화면에서도 상단에 사전이 현재 위치로 보인�
   await page.goto("/dictionary/slider/");
   await expect(page.getByRole("navigation").getByRole("link", { name: "사전" })).toHaveAttribute("aria-current", "true");
 });
+
+test.describe("추천 입력", () => {
+  test.beforeEach(({ page }) => page.goto("/dictionary/suggested-input/"));
+
+  test("같은 칩을 다시 누르면 쓰던 글로 돌아간다", async ({ page }) => {
+    const field = page.getByRole("textbox", { name: "배달 요청" });
+    await field.fill("초인종은 누르지 말고 문자만 주세요");
+    await page.getByRole("button", { name: "문 앞" }).click();
+    await page.getByRole("button", { name: "경비실" }).click();
+    await page.getByRole("button", { name: "경비실" }).click();
+    await expect(field).toHaveValue("초인종은 누르지 말고 문자만 주세요");
+  });
+
+  test("칩을 눌러도 초점이 있던 자리에 그대로 있다", async ({ page }) => {
+    const field = page.getByRole("textbox", { name: "배달 요청" });
+    await page.getByRole("button", { name: "문 앞" }).click();
+    await expect(field).not.toBeFocused();
+    await field.focus();
+    await page.getByRole("button", { name: "경비실" }).click();
+    await expect(field).toBeFocused();
+  });
+
+  test("한글을 조합하는 중의 Enter로는 더하지 않는다", async ({ page }) => {
+    const field = page.getByRole("textbox", { name: "라벨" });
+    await field.fill("바다");
+    await field.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    await field.dispatchEvent("keydown", { key: "Enter", keyCode: 229 }); // Safari는 조합이 끝난 뒤에 이렇게 알린다
+    await expect(field).toHaveValue("바다");
+    await field.press("Enter");
+    await expect(page.getByRole("button", { name: "바다 지우기" })).toBeVisible();
+  });
+
+  test("쓰다 만 글은 칸을 떠날 때 더하고, 초점이 있던 칩을 지우면 칸으로 돌아온다", async ({ page }) => {
+    const field = page.getByRole("textbox", { name: "라벨" });
+    await field.fill("바다");
+    await field.blur();
+    const added = page.getByRole("button", { name: "바다 지우기" });
+    await added.focus();
+    await page.keyboard.press("Enter");
+    await expect(added).toHaveCount(0);
+    await expect(field).toBeFocused();
+  });
+
+  test("글자 수를 넘기는 추천은 값을 자르지 않고 이유를 알린다", async ({ page }) => {
+    const field = page.getByRole("textbox", { name: "배달 요청" });
+    await field.fill("벨 금지");
+    await page.getByRole("button", { name: "자세히" }).click();
+    await expect(field).toHaveValue("벨 금지");
+    await expect(field).toHaveAccessibleDescription(/30자/);
+  });
+});

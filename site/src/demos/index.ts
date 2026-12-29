@@ -13,6 +13,8 @@ export const copyable: Record<string, ComponentType> = {
   button: parts.Buttons,
   select: inputs.Select,
   slider: inputs.Slider,
+  chip: inputs.Chips,
+  "suggested-input": inputs.Suggested,
   "text-field": parts.Fields,
   modal: parts.Modals,
   "bottom-sheet": parts.Sheets,
@@ -31,7 +33,6 @@ export const demos: Record<string, ComponentType> = {
 
   checkbox: inputs.Checkboxes,
   radio: inputs.Radios,
-  chip: inputs.Chips,
   rating: inputs.Rating,
   "segmented-control": inputs.Segmented,
   stepper: inputs.Stepper,
