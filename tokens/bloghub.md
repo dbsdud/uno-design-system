@@ -10,7 +10,6 @@ Svelte 5, Tailwind v4, shadcn-svelte를 쓴다. 기존 부품의 코드는 뼈�
 :root {
   --uno-hue: 150;
   --uno-tint: 0.012;
-  --uno-bg: light-dark(oklch(1 0 0), oklch(0.17 var(--uno-tint) var(--uno-hue)));
   --uno-brand: oklch(0.725 0.201 149.546);
   --uno-on-brand: oklch(0.2 0.02 150);
   --uno-brand-text: light-dark(oklch(0.48 0.13 150), oklch(0.78 0.18 150));
@@ -54,4 +53,4 @@ Svelte 5, Tailwind v4, shadcn-svelte를 쓴다. 기존 부품의 코드는 뼈�
 
 ## 승인된 예외
 
-- 밝은 화면의 바탕은 흰색이다. 기준대로 하면 화면 전체에 연한 초록이 깔려 눈에 띄고, 흰 바탕에서 초록 버튼이 더 잘 보인다 (2026-12-29)
+- 밝은 화면의 바탕은 흰색이다. 기준대로 하면 화면 전체에 연한 초록이 깔려 눈에 띄고, 흰 바탕에서 초록 버튼이 더 잘 보인다. `src/app.css`에서 `--uno-bg`의 밝은 값만 `oklch(1 0 0)`으로 바꾼다 (2026-12-29)
