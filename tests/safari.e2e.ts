@@ -266,3 +266,71 @@ test.describe("추천 입력", () => {
     await expect(field).toHaveAccessibleDescription(/30자/);
   });
 });
+
+test.describe("날짜 선택", () => {
+  test.beforeEach(({ page }) => page.goto("/dictionary/date-picker/"));
+  const day = (page: Page, name: string) => page.getByRole("gridcell", { name });
+
+  test("Home, End, PageUp, PageDown으로 주, 달, 해를 옮긴다", async ({ page }) => {
+    await page.getByRole("button", { name: "예약일 달력 열기" }).click();
+    for (const [key, name] of [["Home", "2026년 12월 27일"], ["End", "2027년 1월 2일"], ["PageUp", "2026년 12월 2일"], ["Shift+PageDown", "2027년 12월 2일"], ["PageDown", "2028년 1월 2일"]] as const) {
+      await page.keyboard.press(key);
+      await expect(day(page, name)).toBeFocused();
+    }
+  });
+
+  test("못 고르는 날은 눌러도 골라지지 않고 범위 밖의 달로 가지 않는다", async ({ page }) => {
+    const field = page.getByRole("textbox", { name: "방문일" });
+    await field.fill("2026-12-28");
+    await page.getByRole("button", { name: "방문일 달력 열기" }).click();
+    await expect(page.getByRole("button", { name: "이전 달" })).toHaveAttribute("aria-disabled", "true");
+    await day(page, "2026년 12월 26일").click({ force: true });
+    await expect(page.getByRole("grid")).toBeVisible();
+    await expect(field).toHaveValue("2026-12-28");
+  });
+
+  test("달을 넘겨도 달력의 높이가 그대로다", async ({ page }) => {
+    await page.getByRole("button", { name: "예약일 달력 열기" }).click();
+    const height = () => page.getByRole("grid").evaluate((el) => (el as HTMLElement).offsetHeight); // 열리며 커지는 중에도 다 커진 크기를 잰다
+    const before = await height();
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole("button", { name: "다음 달" }).click();
+      expect(await height()).toBe(before);
+    }
+  });
+
+  test("바깥을 누르거나 아이콘을 다시 누르면 닫힌다", async ({ page }) => {
+    const open = page.getByRole("button", { name: "예약일 달력 열기" });
+    await open.click();
+    await expect(page.getByRole("grid")).toBeVisible();
+    await open.click();
+    await expect(page.getByRole("grid")).toHaveCount(0);
+    await open.click();
+    await page.getByRole("heading", { level: 1 }).click();
+    await expect(page.getByRole("grid")).toHaveCount(0);
+  });
+
+  test("비우면 오류 없이 빈 값이 된다", async ({ page }) => {
+    const field = page.getByRole("textbox", { name: "예약일" });
+    await field.fill("");
+    await field.blur();
+    await expect(field).toHaveValue("");
+    await expect(field).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test.describe("좁은 화면의 창 안", () => {
+    test.use({ viewport: { width: 360, height: 700 } });
+    test("창을 겹치지 않고 칸 아래에 펼치며 Esc로 달력만 닫힌다", async ({ page }) => {
+      await page.getByRole("button", { name: "창에서 고르기" }).click();
+      const modal = page.getByRole("dialog", { name: "마감일 정하기" });
+      const open = modal.getByRole("button", { name: "마감일 달력 열기" });
+      await open.click();
+      await expect(modal.getByRole("grid")).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("grid")).toHaveCount(0);
+      await expect(modal).toBeVisible();
+      await expect(open).toBeFocused();
+    });
+  });
+});
