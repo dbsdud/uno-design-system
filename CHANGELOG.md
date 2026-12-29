@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/dbsdud/uno-design-system/compare/v1.1.0...v1.2.0) (2026-12-29)
+
+
+### Features
+
+* 달력에서 고르거나 직접 쓰는 날짜 선택 추가 ([#34](https://github.com/dbsdud/uno-design-system/issues/34)) ([#42](https://github.com/dbsdud/uno-design-system/issues/42)) ([d7af935](https://github.com/dbsdud/uno-design-system/commit/d7af93547bb126bbe29ad461d21dab602d69d80d))
+* 사전에 흐르는 띠, 접기·펼치기, 상태 줄 등 요소 7개 추가 ([#30](https://github.com/dbsdud/uno-design-system/issues/30)) ([#44](https://github.com/dbsdud/uno-design-system/issues/44)) ([a742dbd](https://github.com/dbsdud/uno-design-system/commit/a742dbd6259c1f6e7e11985875a3907dc422ba32))
+* 시작일과 종료일을 함께 고르는 기간 선택 추가 ([#35](https://github.com/dbsdud/uno-design-system/issues/35)) ([#43](https://github.com/dbsdud/uno-design-system/issues/43)) ([f55c78d](https://github.com/dbsdud/uno-design-system/commit/f55c78d5c2fad912b5c00d00b361f6a64cbaa47c))
+* 오르내림 값과 종류별 색의 기준 추가 ([#31](https://github.com/dbsdud/uno-design-system/issues/31)) ([#41](https://github.com/dbsdud/uno-design-system/issues/41)) ([d93966d](https://github.com/dbsdud/uno-design-system/commit/d93966d7454f03a86adb2ca0a5f6a12b2a17a0dc))
+* 자주 쓰는 답을 눌러 채우는 추천 입력 추가 ([#33](https://github.com/dbsdud/uno-design-system/issues/33)) ([#38](https://github.com/dbsdud/uno-design-system/issues/38)) ([f31d5d9](https://github.com/dbsdud/uno-design-system/commit/f31d5d9208bc8295f54affece816292e991e5dc7))
+* 진행 중을 알리는 표시는 진행되는 동안 계속 움직임 ([#32](https://github.com/dbsdud/uno-design-system/issues/32)) ([#40](https://github.com/dbsdud/uno-design-system/issues/40)) ([201679d](https://github.com/dbsdud/uno-design-system/commit/201679dd22e33431fae65b93c4a51eb8d5a62310))
+
 ## [1.1.0](https://github.com/dbsdud/uno-design-system/compare/v1.0.0...v1.1.0) (2026-12-28)
 
 
