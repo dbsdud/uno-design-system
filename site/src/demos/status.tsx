@@ -38,7 +38,7 @@ export function LiveBadge() {
   return (
     <div className={s.stack}>
       <p className={s.inline}><span className={s.live}><i aria-hidden="true" />LIVE</span>새벽 기차 여행 · 1,204명 보는 중</p>
-      <p className={s.note}>점은 5초쯤 뒤에 멈춰요.</p>
+      <p className={s.note}>방송하는 동안 점이 계속 움직여요</p>
     </div>
   );
 }

@@ -237,3 +237,11 @@ test("상단과 브라우저 탭에 로고가 있고 청록 계열이 색상표�
   }
   for (const name of ["--uno-accent", "--uno-accent-text", "--uno-star"]) await expect(page.getByText(name, { exact: true })).toBeVisible();
 });
+
+test("진행 중을 알리는 점은 5초가 지나도 계속 움직인다", async ({ page }) => {
+  for (const id of ["live-badge", "pulse"]) {
+    await page.goto(`/dictionary/${id}/`);
+    const left = await page.getByRole("region", { name: "시연" }).evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.effect!.getComputedTiming().endTime));
+    expect(left, id).toContain(Infinity);
+  }
+});

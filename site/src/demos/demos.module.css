@@ -120,7 +120,7 @@
 .dot { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border: 2px solid var(--uno-surface); border-radius: var(--uno-radius-full); background: var(--uno-danger); transition: opacity var(--uno-time-small) var(--uno-ease-out); }
 @starting-style { .dot { opacity: 0; } }
 .live { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 2px var(--uno-space-2); border-radius: var(--uno-radius-sm); background: var(--uno-danger); color: var(--uno-bg); font-size: var(--uno-size-xs); font-weight: 700; }
-.live i { width: 6px; height: 6px; border-radius: var(--uno-radius-full); background: currentColor; animation: blink 1.6s var(--uno-ease-in-out) 3; }
+.live i { width: 6px; height: 6px; border-radius: var(--uno-radius-full); background: currentColor; animation: blink 1.6s var(--uno-ease-in-out) infinite; }
 @keyframes blink { 50% { opacity: 0.3; } }
 .pulse { position: relative; width: 10px; height: 10px; border-radius: var(--uno-radius-full); background: var(--uno-control-line); }
 .pulse[data-on] { background: var(--uno-success); }
