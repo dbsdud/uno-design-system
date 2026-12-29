@@ -26,7 +26,7 @@ Tab으로 닿고 Enter나 Space로 실행하고 Esc로 닫는다. 초점은 `:fo
 `user-scalable=no`나 `maximum-scale=1`을 쓰지 않는다. 글자 크기는 `rem`으로 정하고, 글자를 200%로 키워도 내용이 잘리지 않게 한다. 본문과 조작 글자는 12px 미만으로 쓰지 않는다.
 
 ### B8. 저절로 바뀌는 내용은 알리고 멈출 수 있게 한다
-새로 뜬 결과는 `role="status"`로 알린다. 5초 넘게 저절로 움직이는 띠나 화면에는 멈추는 방법을 둔다.
+새로 뜬 결과는 `role="status"`로 알린다. 글이 흐르는 띠나 저절로 넘어가는 화면처럼 읽을 내용이 5초 넘게 움직이면 멈추는 방법을 둔다. 진행 중을 알리는 작은 표시는 [M13](motion.md)을 따른다.
 
 ### B9. 투명도 줄이기와 대비 높이기 설정을 지킨다
 반투명 바탕을 쓰면 `prefers-reduced-transparency: reduce`에서 불투명한 `--uno-surface`로 바꾸고 `backdrop-filter`를 뺀다. `prefers-contrast: more`에서는 바탕을 불투명하게 하고 경계선을 `--uno-text`로 진하게 한다. 지원하지 않는 브라우저가 있으므로 기본 모습도 B1을 지켜야 한다.

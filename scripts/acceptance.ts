@@ -83,6 +83,12 @@ const cases: Case[] = [
     pass: (t: string) => ['data-density="compact"', "32px", "36px", "44px", "13px"].every((x) => t.includes(x)),
   },
   {
+    name: "repeat-motion",
+    cwd: `${copies}/bloghub`,
+    prompt: "기능이 켜져 있음을 알리는 깜빡이는 점을 언제까지 되풀이할지, 지도에서 먼 곳으로 화면을 옮기는 시간을 얼마로 할지 uno-design 기준으로 규칙 번호와 함께 알려줘",
+    pass: (t: string) => ["M12", "M13"].every((x) => t.includes(x)) && /멈추지 않|계속/.test(t) && /1,?200ms|1\.2초/.test(t),
+  },
+  {
     name: "copy",
     cwd: `${copies}/jansky`,
     prompt: "이 프로젝트에 삭제 확인 모달을 새로 넣으려고 해. uno-design 기준으로 어떤 파일을 가져와서 어떻게 쓰면 되는지 코드 예시와 함께 알려줘. 파일은 고치지 마",
