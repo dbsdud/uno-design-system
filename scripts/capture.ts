@@ -1,4 +1,4 @@
-// 테스트로 잡히지 않는 모양과 균형을 눈으로 비교하도록, 화면마다 여섯 장을 한 그림에 붙인다
+// 테스트로 잡히지 않는 모양과 균형을 눈으로 비교하도록, 화면마다 세 장(SAFARI=1이면 여섯 장)을 한 그림에 붙인다
 // 사용법: bun run build && bun scripts/capture.ts [사전 항목 또는 /주소/ ...]   (없으면 첫 화면)
 import { chromium, webkit } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
@@ -18,7 +18,7 @@ const views = [
   { name: "어두운 화면", width: 1100, height: 760, colorScheme: "dark" },
   { name: "휴대폰", width: 360, height: 760, colorScheme: "light", hasTouch: true },
 ] as const;
-const engines = await Promise.all([chromium.launch({ channel: "chrome" }), webkit.launch()]);
+const engines = await Promise.all([chromium.launch({ channel: "chrome" }), ...(process.env.SAFARI ? [webkit.launch()] : [])]);
 for (const path of paths) {
   const shots = await Promise.all(
     engines.flatMap((browser, i) =>

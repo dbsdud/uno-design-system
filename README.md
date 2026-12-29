@@ -48,6 +48,6 @@ bun test                    # 단위 테스트
 bun run check               # 글자 대비, 사전과 트렌드의 필수 항목, 끊어진 링크, 빠진 시연, 직접 적은 색과 시간
 bun run typecheck           # 타입
 bun run e2e                 # Chrome으로 부품과 시연 확인. Next.js에 복사한 것도 확인한다 (pnpm 필요)
-bun scripts/capture.ts slider chip   # 사전 항목을 Chrome과 Safari 엔진의 밝은·어두운·휴대폰 화면으로 찍어 .local/captures에 나란히 붙인다
+bun scripts/capture.ts slider chip   # 사전 항목을 Chrome의 밝은·어두운·휴대폰 화면으로 찍어 .local/captures에 나란히 붙인다
 bun scripts/acceptance.ts   # 실제 Claude로 스킬 확인 (사용량이 든다)
 ```
