@@ -1,4 +1,4 @@
-// 이슈 #1, #5, #6, #16의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
+// 이슈 #1, #5, #6, #16, #33의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
 import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
@@ -63,6 +63,12 @@ const cases: Case[] = [
     cwd: `${copies}/bloghub`,
     prompt: "아래에서 올라오는 창이 뭐야? uno-design 기준으로 알려줘",
     pass: (t: string) => ["바텀 시트", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)),
+  },
+  {
+    name: "suggest",
+    cwd: `${copies}/bloghub`,
+    prompt: "자주 쓰는 답을 눌러서 채우고 직접 쓸 수도 있는 칸을 뭐라고 해? uno-design 기준으로 알려줘",
+    pass: (t: string) => ["추천 입력", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)),
   },
   {
     name: "missing",

@@ -1,0 +1,23 @@
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uno-space-1);
+  min-height: 32px;
+  padding: 0 var(--uno-space-3);
+  border: 1px solid var(--uno-control-line);
+  border-radius: var(--uno-radius-full);
+  background: var(--uno-surface);
+  color: var(--uno-text);
+  font: 600 var(--uno-size-sm)/var(--uno-leading-tight) var(--uno-font);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--uno-time-press) var(--uno-ease-out), color var(--uno-time-press) var(--uno-ease-out);
+}
+.chip::after { content: ""; position: absolute; inset: min(0px, (100% - var(--uno-touch)) / 2) 0; } /* 작게 보여도 44px까지 눌린다 */
+.chip[aria-pressed="true"] { border-color: var(--uno-brand-text); background: var(--uno-selected); color: var(--uno-brand-text); }
+.chip:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: 2px; }
+.chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.chip svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (hover: hover) { .chip:not([aria-pressed="true"], :disabled):hover { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); } }

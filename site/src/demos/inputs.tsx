@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Button } from "../../../components/button";
+import { Chip } from "../../../components/chip";
 import { Select as SelectField } from "../../../components/select";
+import { SuggestedInput } from "../../../components/suggested-input";
 import { Slider as SliderField } from "../../../components/slider";
 import s from "./demos.module.css";
 import { flip, Icon } from "./util";
@@ -50,11 +52,11 @@ export function Chips() {
   return (
     <div className={s.stack}>
       <div className={s.row}>
-        {kinds.map((name) => <button key={name} type="button" className={s.chip} aria-pressed={on.includes(name)} onClick={() => toggle(name)}>{name}</button>)}
+        {kinds.map((name) => <Chip key={name} pressed={on.includes(name)} onClick={() => toggle(name)}>{name}</Chip>)}
       </div>
       <p className={s.note}>고른 조건. 누르면 지워져요</p>
       <div className={s.row} ref={picked} style={{ minHeight: "var(--uno-touch)" }}>
-        {on.map((name) => <button key={name} type="button" className={s.chip} aria-label={`${name} 지우기`} onClick={() => toggle(name)}>{name}<Icon name="close" /></button>)}
+        {on.map((name) => <Chip key={name} removable onClick={() => toggle(name)}>{name}</Chip>)}
       </div>
     </div>
   );
@@ -138,6 +140,25 @@ export function Switches() {
       <label className={s.setting}>알림 받기<input type="checkbox" role="switch" className={s.switch} checked={on} onChange={(e) => setOn(e.target.checked)} /></label>
       <label className={s.setting}>새 기능 먼저 써 보기 (실패하는 예)<input type="checkbox" role="switch" className={s.switch} checked={beta} onChange={fail} /></label>
       <p className={s.error} role="status">{error}</p>
+    </div>
+  );
+}
+
+const requests = [{ value: "문 앞에 놓아 주세요", label: "문 앞" }, { value: "경비실에 맡겨 주세요", label: "경비실" }, { value: "도착하기 10분 전에 전화하고, 안 받으면 문 앞에 놓아 주세요", label: "자세히" }];
+const labels = ["여행", "맛집", "기록"].map((name) => ({ value: name, label: name }));
+const places = ["집", "회사", "쉬는 날"].map((name) => ({ value: name, label: name }));
+export function Suggested() {
+  const [request, setRequest] = useState("");
+  const [picked, setPicked] = useState(["맛집"]);
+  const [days, setDays] = useState<Record<string, string>>({ 월요일: "", 화요일: "" });
+  return (
+    <div className={s.narrow}>
+      <SuggestedInput label="배달 요청" value={request} onChange={setRequest} suggestions={requests} maxLength={30} />
+      <SuggestedInput multiple label="라벨" hint="직접 쓰고 Enter나 쉼표를 누르면 더해져요" value={picked} onChange={setPicked} suggestions={labels} />
+      <p className={s.note}>같은 칸이 되풀이되면 초점이 있는 칸에만 추천을 보여요</p>
+      {Object.keys(days).map((day) => (
+        <SuggestedInput key={day} label={day} showSuggestions="focus" value={days[day]!} onChange={(v) => setDays({ ...days, [day]: v })} suggestions={places} />
+      ))}
     </div>
   );
 }

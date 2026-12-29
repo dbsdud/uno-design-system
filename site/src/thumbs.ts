@@ -41,6 +41,8 @@ export const thumbs: Record<string, string> = {
   switch: box(54, 36, 52, 28, "p", 14) + dot(92, 50, 11, "w"),
   "text-field": bar(28, 24, 28) + box(28, 38, 104, 32, "sb") + bar(38, 51, 40, "k") + line("M84 46v16", "lb"),
 
+  "suggested-input": box(28, 20, 104, 30, "sb") + bar(38, 32, 34, "k") + box(28, 58, 32, 20, "q", 10) + bar(36, 65.500, 16, "p", 5) + box(64, 58, 32, 20, "s", 10) + bar(72, 65.500, 16, "m", 5) + box(100, 58, 32, 20, "s", 10) + bar(108, 65.500, 16, "m", 5),
+
   // 반응 버튼
   bookmark: icon(RIBBON, 20, 26, 2, "lm") + arrow(70, 50, 18, 0) + icon(RIBBON, 92, 26, 2, "k"),
   "double-tap-like": box(36, 12, 88, 76, "q", 8) + icon(HEART, 53, 21, 2.250, "d"),

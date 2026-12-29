@@ -30,11 +30,6 @@
 .choice input:is(:checked, :indeterminate) { border-color: var(--uno-brand); background: var(--uno-brand); }
 .choice input:is(:checked, :indeterminate)::before { opacity: 1; transform: none; }
 
-.chip { position: relative; display: inline-flex; align-items: center; gap: var(--uno-space-1); min-height: 32px; padding: 0 var(--uno-space-3); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-full); background: var(--uno-surface); color: var(--uno-text); font: 600 var(--uno-size-sm) var(--uno-font); cursor: pointer; transition: background-color var(--uno-time-press) var(--uno-ease-out), color var(--uno-time-press) var(--uno-ease-out); }
-.chip::after { content: ""; position: absolute; inset: min(0px, (100% - var(--uno-touch)) / 2) 0; }
-.chip[aria-pressed="true"] { border-color: var(--uno-brand-text); background: var(--uno-selected); color: var(--uno-brand-text); }
-.chip svg { width: 14px; height: 14px; }
-
 .stars { display: flex; justify-content: center; margin: 0; padding: 0; border: 0; }
 .stars legend { text-align: center; }
 .stars label { position: relative; display: grid; place-items: center; width: var(--uno-touch); height: var(--uno-touch); border-radius: var(--uno-radius-sm); color: var(--uno-control-line); cursor: pointer; transition: color var(--uno-time-press) var(--uno-ease-out); }

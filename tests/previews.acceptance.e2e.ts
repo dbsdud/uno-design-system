@@ -1,11 +1,14 @@
 // 이슈 #28의 인수 기준. 기준 하나에 테스트 하나
+import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-test("첫 화면의 58개 항목마다 미리보기 그림이 있다", async ({ page }) => {
+const total = readdirSync(new URL("../dictionary", import.meta.url)).filter((f) => f.endsWith(".md")).length;
+
+test("첫 화면의 모든 항목에 미리보기 그림이 있다", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("main li")).toHaveCount(58);
+  await expect(page.locator("main li")).toHaveCount(total);
   const drawn = await page.locator("main li a svg").evaluateAll((all) => all.filter((svg) => (svg as SVGSVGElement).getBBox().width > 20).length);
-  expect(drawn).toBe(58);
+  expect(drawn).toBe(total);
 });
 
 test("360px에서 미리보기가 두 열로 놓이고 가로로 밀리지 않는다", async ({ browser }) => {
