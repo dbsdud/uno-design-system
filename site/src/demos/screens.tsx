@@ -62,9 +62,15 @@ export function CoachMark() {
   const [open, setOpen] = useState(true);
   const box = useRef<HTMLDivElement>(null);
   const close = () => { setOpen(false); box.current!.querySelector<HTMLElement>("[data-target]")!.focus(); };
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open]);
   return (
     <div className={s.stack}>
-      <div ref={box} className={s.coach} style={{ width: "100%" }} onKeyDown={(e) => { if (e.key === "Escape" && open) close(); }}>
+      <div ref={box} className={s.coach} style={{ width: "100%" }}>
         <Button variant="ghost">내 글</Button>
         <Button data-target onClick={() => setOpen(false)}><span className={s.inline}><Icon name="bookmark" />저장한 글</span></Button>
         {open && (
@@ -106,7 +112,9 @@ export function Onboarding() {
       <ol className={s.steps} aria-hidden="true">{questions.map((q, i) => <li key={q[0]}><span data-on={i <= at || undefined} /></li>)}</ol>
       <h2 ref={title} tabIndex={-1}>{question}</h2>
       <p>{hint}</p>
-      <div className={s.answers} role="group" aria-label={question}>{answers.map((a) => <Chip key={a} pressed={picked[at]!.includes(a)} onClick={() => pick(a)}>{a}</Chip>)}</div>
+      <div className={s.answers} role={at ? "radiogroup" : "group"} aria-label={question}>{answers.map((a) => at
+        ? <label key={a} className={s.choice}><input type="radio" name="answer" checked={picked[at]!.includes(a)} onChange={() => pick(a)} />{a}</label>
+        : <Chip key={a} pressed={picked[at]!.includes(a)} onClick={() => pick(a)}>{a}</Chip>)}</div>
       <div className={s.setting}>
         <Button aria-disabled={at === 0} onClick={() => at && go(at - 1)}>이전</Button>
         <Button variant="primary" onClick={() => (final ? go(0, "준비가 끝났어요") : go(at + 1))}>{final ? "시작하기" : "다음"}</Button>

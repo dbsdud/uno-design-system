@@ -364,7 +364,8 @@
 .onboard h2:focus:not(:focus-visible) { outline: none; }
 .onboard .setting { font-size: var(--uno-size-sm); }
 .onboard .setting p, .onboard > p { margin: 0; color: var(--uno-text-muted); }
-.answers { display: flex; flex-wrap: wrap; align-content: start; gap: var(--uno-space-2); min-height: 6rem; }
+.answers { display: flex; flex-wrap: wrap; align-content: start; gap: var(--uno-space-2); min-height: calc(var(--uno-touch) * 3); }
+.answers[role="radiogroup"] { flex-direction: column; flex-wrap: nowrap; gap: 0; }
 
 /* 소개 화면 */
 .crumbs { container-type: inline-size; }

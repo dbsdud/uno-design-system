@@ -451,7 +451,7 @@ test("코치마크는 하던 일을 막지 않고, 닫으면 다시 뜨지 않�
     await expect(mark).toBeVisible();
     const target = demo.getByRole("button", { name: "저장한 글" });
     if (close === "button") await mark.getByRole("button", { name: "알겠어요" }).click();
-    else { await mark.getByRole("button").focus(); await page.keyboard.press("Escape"); }
+    else await page.keyboard.press("Escape"); // 초점이 어디에 있든 닫힌다
     await expect(mark).toBeHidden();
     await expect(target).toBeFocused();
     await target.click();
@@ -465,6 +465,10 @@ test("온보딩은 단계를 알리고 고른 것을 기억하며 언제든 건�
   await demo.getByRole("button", { name: "다음" }).click();
   await expect(demo.getByRole("heading")).toBeFocused();
   await expect(demo).toContainText("3단계 중 2단계");
+  await demo.getByRole("radio", { name: "바로" }).check(); // 하나만 고르는 답은 라디오다
+  await demo.getByRole("button", { name: "다음" }).click();
+  await demo.getByRole("button", { name: "이전" }).click();
+  await expect(demo.getByRole("radio", { name: "바로" })).toBeChecked();
   await demo.getByRole("button", { name: "이전" }).click();
   await expect(demo.getByRole("button", { name: "여행" })).toHaveAttribute("aria-pressed", "true");
   await demo.getByRole("button", { name: "건너뛰기" }).click();
