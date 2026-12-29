@@ -1,4 +1,4 @@
-// 이슈 #1, #5, #6, #16, #30, #33, #46의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
+// 이슈 #1, #5, #6, #16, #30, #33, #46, #48의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
 import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
@@ -77,6 +77,24 @@ const cases: Case[] = [
     pass: (t: string) => ["흐르는 띠", "접기·펼치기", "이름표", "구분선 목록", "떠 있는 창", "상태 줄", "검색란", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)) && !t.includes("등록되지 않"),
   },
   {
+    name: "entries-data",
+    cwd: `${copies}/bloghub`,
+    prompt: "다음을 각각 뭐라고 부르고 언제 쓰고 언제 쓰지 말아야 하는지 uno-design 기준으로 알려줘. 1) 줄과 칸을 맞춰 여러 값을 견주는 것 2) 시간에 따라 오르내리는 값을 이은 선 3) 길이로 항목의 크기를 견주는 막대 4) 거미줄처럼 생긴 여러 꼭짓점 점수 그림",
+    pass: (t: string) => ["표", "꺾은선 차트", "막대 차트", "레이더 차트", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)) && !t.includes("등록되지 않"),
+  },
+  {
+    name: "entries-input",
+    cwd: `${copies}/bloghub`,
+    prompt: "다음을 각각 뭐라고 부르고 언제 쓰고 언제 쓰지 말아야 하는지 uno-design 기준으로 알려줘. 1) 글자를 치면 수십 개의 답이 좁혀지고 그중 하나를 고르는 칸 2) 파일을 끌어다 놓는 점선 상자 3) 여러 줄의 글을 쓰는 큰 칸 4) 다른 서비스의 계정으로 들어가는 버튼 묶음",
+    pass: (t: string) => ["검색되는 선택 목록", "파일 올리기", "여러 줄 입력란", "간편 로그인", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)) && !t.includes("등록되지 않"),
+  },
+  {
+    name: "entries-move",
+    cwd: `${copies}/bloghub`,
+    prompt: "다음을 각각 뭐라고 부르고 언제 쓰고 언제 쓰지 말아야 하는지 uno-design 기준으로 알려줘. 1) 목록 아래에 1 2 3처럼 늘어선 쪽 번호 2) 관리 화면 왼쪽에 늘 붙어 있는 세로 메뉴 3) 사람을 나타내는 동그란 사진 4) 누르면 다른 페이지로 가는 밑줄 친 글자 5) 누르면 주소가 클립보드에 담기고 체크 표시로 바뀌는 버튼",
+    pass: (t: string) => ["페이지네이션", "사이드바", "아바타", "링크", "복사 버튼", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)) && !t.includes("등록되지 않"),
+  },
+  {
     name: "morph",
     cwd: `${copies}/bloghub`,
     prompt: "결제 버튼이 동그랗게 줄어들면서 그대로 로딩 스피너로 변하는 움직임을 뭐라고 해? 저장 버튼에도 써도 되는지 uno-design 기준으로 알려줘",
@@ -91,8 +109,8 @@ const cases: Case[] = [
   {
     name: "data-colors",
     cwd: `${copies}/bloghub`,
-    prompt: "등락률 숫자를 어떻게 보여 줄지, 종류가 여덟 가지인 자료의 색을 어떻게 고를지 uno-design 기준으로 규칙 번호와 함께 알려줘",
-    pass: (t: string) => ["▲", "▼", "C13", "C14", "그 밖"].every((x) => t.includes(x)) && /6(개|가지|색)/.test(t),
+    prompt: "등락률 숫자를 어떻게 보여 줄지, 종류가 여덟 가지인 자료의 색을 어떻게 고를지, 선이 두 개인 차트에 어떤 색 토큰을 쓸지 uno-design 기준으로 규칙 번호와 함께 알려줘",
+    pass: (t: string) => ["▲", "▼", "C13", "C14", "그 밖", "--uno-brand-text", "--uno-accent"].every((x) => t.includes(x)) && /6(개|가지|색)/.test(t),
   },
   {
     name: "compact",

@@ -1,7 +1,7 @@
 ---
 name: 모달
 en: Modal
-aliases: [대화상자, 다이얼로그, Dialog]
+aliases: [대화상자, 다이얼로그, Dialog, 알럿, 컨펌, 확인 창]
 looks: 화면을 어둡게 하고 가운데에 뜨는 창
 group: 띄우는 창·알림
 ---

@@ -1,4 +1,6 @@
 import type { ComponentType } from "react";
+import * as data from "./data";
+import * as fields from "./fields";
 import * as inputs from "./inputs";
 import * as layout from "./layout";
 import * as motion from "./motion";
@@ -41,6 +43,12 @@ export const demos: Record<string, ComponentType> = {
   stepper: inputs.Stepper,
   switch: inputs.Switches,
 
+  combobox: fields.Combobox,
+  textarea: fields.TextArea,
+  "file-upload": fields.FileUpload,
+  "social-login": fields.SocialLogin,
+
+  "copy-button": reactions.Copy,
   "like-button": reactions.Like,
   "double-tap-like": reactions.DoubleTap,
   bookmark: reactions.Bookmark,
@@ -53,6 +61,15 @@ export const demos: Record<string, ComponentType> = {
   snackbar: overlays.Snackbar,
   tooltip: overlays.Tooltips,
 
+  table: data.Table,
+  "line-chart": data.LineChart,
+  "bar-chart": data.BarChart,
+  "radar-chart": data.RadarChart,
+
+  avatar: layout.Avatar,
+  link: layout.Link,
+  pagination: layout.Pagination,
+  sidebar: layout.Sidebar,
   disclosure: layout.Disclosure,
   list: layout.List,
   "infinite-scroll": layout.InfiniteScroll,

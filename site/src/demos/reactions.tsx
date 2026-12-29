@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast, Toaster } from "../../../components/toast";
 import s from "./demos.module.css";
 import { Icon } from "./util";
@@ -64,6 +64,32 @@ export function Wishlist() {
   return (
     <div className={s.row}>
       <button type="button" className={s.wish} data-on={on || undefined} onClick={() => setOn(!on)}><Icon name="heart" filled={on} /><span>{on ? "찜함" : "찜하기"}</span></button>
+    </div>
+  );
+}
+
+const ADDRESS = "https://design.hwang.uno";
+export function Copy() {
+  const [state, setState] = useState<"" | "done" | "failed">("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(ADDRESS);
+      setState("done");
+      timer.current = setTimeout(() => setState(""), 2000);
+    } catch {
+      setState("failed"); // 브라우저가 막았으면 직접 복사할 때까지 안내를 남긴다
+    }
+  };
+  return (
+    <div className={s.stack}>
+      <div className={s.copy}>
+        <code>{ADDRESS}</code>
+        <button type="button" aria-label="주소 복사" data-done={state === "done" || undefined} onClick={copy}><Icon name="copy" /><Icon name="check" /></button>
+      </div>
+      <p className={s.note} role="status">{state === "done" ? "복사했어요" : state === "failed" ? "복사하지 못했어요. 주소를 직접 골라 복사해 주세요." : ""}</p>
     </div>
   );
 }

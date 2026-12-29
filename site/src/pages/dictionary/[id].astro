@@ -10,6 +10,7 @@ const { entry } = Astro.props;
 const { name, en, aliases, looks } = entry.data;
 const html = entry.rendered!.html
   .replace(/href="([\w-]+)\.md"/g, 'href="/dictionary/$1/"')
+  .replace(/<a href="\.\.\/rules\/[^"]*">(.*?)<\/a>/g, "$1") // 규칙 문서는 사이트에 없으므로 번호만 보여 준다
   .replace(/<h2[\s\S]*?(?=<h2|$)/g, "<section>$&</section>"); // 제목과 내용을 한 칸으로 묶어 나란히 놓는다
 
 const sources = Object.fromEntries(
