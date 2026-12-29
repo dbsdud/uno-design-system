@@ -1,0 +1,29 @@
+.calendar { width: 100%; max-width: 22rem; margin: 0 auto; color: var(--uno-text); font: var(--uno-size-sm)/var(--uno-leading-tight) var(--uno-font); }
+.calendar button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.calendar button:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: 2px; }
+.calendar button[aria-disabled="true"] { cursor: not-allowed; }
+
+.header { display: flex; align-items: center; margin-bottom: var(--uno-space-1); }
+.header span { flex: 1; font-size: var(--uno-size-md); font-weight: 700; text-align: center; white-space: nowrap; }
+.header button { display: grid; flex: none; place-items: center; width: var(--uno-control-height); height: var(--uno-control-height); border-radius: var(--uno-radius-sm); color: var(--uno-text-muted); }
+.header button[aria-disabled="true"] { opacity: 0.4; }
+.header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.grid > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
+.grid span { display: grid; place-items: center; height: var(--uno-control-height); }
+.grid [role="columnheader"] { color: var(--uno-text-muted); font-size: var(--uno-size-xs); }
+.grid button { position: relative; width: 100%; height: var(--uno-control-height); font-variant-numeric: tabular-nums; isolation: isolate; }
+/* 누르는 영역은 칸 전체, 보이는 동그라미는 그 안에 그린다 */
+.grid button::before { content: ""; position: absolute; z-index: -1; top: 50%; left: 50%; width: min(100% - 4px, var(--uno-control-height) - 4px); aspect-ratio: 1; translate: -50% -50%; box-sizing: border-box; border-radius: var(--uno-radius-full); transition: background-color var(--uno-time-press) var(--uno-ease-out); }
+.grid button:focus-visible { outline: none; }
+.grid button:focus-visible::before { outline: 2px solid var(--uno-brand-text); outline-offset: 1px; }
+.grid button[aria-current="date"] { font-weight: 700; }
+.grid button[aria-current="date"]::before { border: 1.5px solid var(--uno-brand-text); }
+.grid button[aria-selected="true"] { color: var(--uno-on-brand); font-weight: 700; }
+.grid button[aria-selected="true"]::before { background: var(--uno-brand); }
+.grid button[aria-selected="true"][aria-current="date"]::before { box-shadow: inset 0 0 0 2px var(--uno-surface); }
+.grid button[aria-disabled="true"]:not([aria-selected="true"]) { color: color-mix(in oklab, var(--uno-text-muted) 60%, var(--uno-surface)); text-decoration: line-through; }
+
+@media (hover: hover) {
+  .header button:not([aria-disabled="true"]):hover, .grid button:not([aria-disabled="true"], [aria-selected="true"]):hover::before { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
+}

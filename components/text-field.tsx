@@ -9,16 +9,21 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   error?: string;
   /** 칸과 안내 글 사이에 놓을 것 */
   below?: ReactNode;
+  /** 칸 안의 오른쪽 끝에 놓을 버튼 */
+  end?: ReactNode;
 };
 
-export function TextField({ label, hint, error, below, className = "", ...rest }: Props) {
+export function TextField({ label, hint, error, below, end, className = "", ...rest }: Props) {
   const auto = useId();
   const id = rest.id ?? auto;
   const note = error || hint;
   return (
     <div className={`${s.field} ${className}`}>
       <label htmlFor={id}>{label}</label>
-      <input {...rest} id={id} aria-invalid={error ? true : undefined} aria-describedby={note ? `${id}-note` : undefined} />
+      <div className={s.box}>
+        <input {...rest} id={id} aria-invalid={error ? true : undefined} aria-describedby={note ? `${id}-note` : undefined} data-end={end ? "" : undefined} />
+        {end}
+      </div>
       {below}
       <p id={`${id}-note`} className={error ? s.error : s.hint} aria-live="polite">{note}</p>
     </div>

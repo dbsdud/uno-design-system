@@ -14,6 +14,7 @@ export const copyable: Record<string, ComponentType> = {
   select: inputs.Select,
   slider: inputs.Slider,
   chip: inputs.Chips,
+  "date-picker": inputs.Dates,
   "suggested-input": inputs.Suggested,
   "text-field": parts.Fields,
   modal: parts.Modals,

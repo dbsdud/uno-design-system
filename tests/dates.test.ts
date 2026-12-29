@@ -1,0 +1,39 @@
+import { expect, test } from "bun:test";
+import { addDays, addMonths, dateProblem, firstWeekday, monthCells, parseDate } from "../components/dates";
+
+test("여러 모양으로 쓴 날짜를 같은 날짜로 읽는다", () => {
+  for (const text of ["2026-12-29", "20261229", "2026.12.29", " 2026. 12. 29. ", "2026/12/29", "2026년 12월 29일"]) expect(parseDate(text)).toBe("2026-12-29");
+  expect(parseDate("2026-1-5")).toBe("2026-01-05");
+});
+
+test("없는 날짜와 날짜가 아닌 글은 읽지 않는다", () => {
+  for (const text of ["2026-02-29", "2026-13-01", "2026-04-31", "0026-01-01", "2026129", "12-29", "내일", ""]) expect(parseDate(text)).toBeNull();
+  expect(parseDate("2028-02-29")).toBe("2028-02-29");
+});
+
+test("달과 해를 넘길 때 없는 날은 그 달의 마지막 날이 된다", () => {
+  expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
+  expect(addMonths("2028-02-29", 12)).toBe("2029-02-28");
+  expect(addMonths("2026-12-15", 1)).toBe("2027-01-15");
+  expect(addMonths("2026-01-15", -1)).toBe("2025-12-15");
+  expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+});
+
+test("어느 달이든 6주를 그리고 시작 요일을 따른다", () => {
+  const sunday = monthCells("2026-12", 0);
+  expect(sunday).toHaveLength(42);
+  expect(sunday.indexOf("2026-12-01")).toBe(2); // 화요일
+  expect(monthCells("2026-12", 1).indexOf("2026-12-01")).toBe(1);
+  expect(monthCells("2026-02", 0)).toHaveLength(42);
+  expect(sunday.filter(Boolean)).toHaveLength(31);
+  expect(firstWeekday("ko-KR")).toBe(0);
+});
+
+test("고를 수 없는 이유를 알려 준다. 양 끝은 고를 수 있다", () => {
+  const limits = { min: "2026-12-10", max: "2026-12-20", isDisabled: (d: string) => d === "2026-12-15" };
+  expect(dateProblem("2026-12-10", limits)).toBeNull();
+  expect(dateProblem("2026-12-20", limits)).toBeNull();
+  expect(dateProblem("2026-12-09", limits)).toContain("2026-12-10");
+  expect(dateProblem("2026-12-21", limits)).toContain("2026-12-20");
+  expect(dateProblem("2026-12-15", limits)).toContain("다른 날");
+});

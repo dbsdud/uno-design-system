@@ -186,7 +186,7 @@ test("입력란의 오류가 칸과 연결된다", async ({ page }) => {
 });
 
 test("부품 페이지의 코드 목록에 필요한 파일이 모두 있다", async ({ request }) => {
-  const pages = ["button", "button-loading", "text-field", "select", "slider", "chip", "suggested-input", "modal", "bottom-sheet", "dropdown-menu", "tabs", "toast", "snackbar", "skeleton", "empty-state", "card"];
+  const pages = ["button", "button-loading", "text-field", "select", "slider", "chip", "suggested-input", "date-picker", "modal", "bottom-sheet", "dropdown-menu", "tabs", "toast", "snackbar", "skeleton", "empty-state", "card"];
   for (const id of pages) {
     const html = await (await request.get(`/dictionary/${id}/`)).text();
     const files = [...html.matchAll(/<summary[^>]*>([^<]+)<\/summary>/g)].map((m) => m[1]!.replace(/\.tsx?$/, ""));

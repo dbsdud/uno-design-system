@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { Button } from "../../../components/button";
 import { Chip } from "../../../components/chip";
+import { DatePicker } from "../../../components/date-picker";
+import { weekday } from "../../../components/dates";
+import { Modal } from "../../../components/modal";
 import { Select as SelectField } from "../../../components/select";
 import { SuggestedInput } from "../../../components/suggested-input";
 import { Slider as SliderField } from "../../../components/slider";
@@ -159,6 +162,24 @@ export function Suggested() {
       {Object.keys(days).map((day) => (
         <SuggestedInput key={day} label={day} showSuggestions="focus" value={days[day]!} onChange={(v) => setDays({ ...days, [day]: v })} suggestions={places} />
       ))}
+    </div>
+  );
+}
+
+const weekend = (date: string) => [0, 6].includes(weekday(date));
+export function Dates() {
+  const [booking, setBooking] = useState("2026-12-29");
+  const [visit, setVisit] = useState("");
+  const [due, setDue] = useState("");
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={s.narrow}>
+      <DatePicker label="예약일" value={booking} onChange={setBooking} />
+      <DatePicker label="방문일" hint="2027년까지, 평일에만 갈 수 있어요" value={visit} onChange={setVisit} min="2026-12-01" max="2027-12-31" isDisabled={weekend} />
+      <Button onClick={() => setOpen(true)}>창에서 고르기</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="마감일 정하기" footer={<Button variant="primary" onClick={() => setOpen(false)}>정하기</Button>}>
+        <DatePicker label="마감일" value={due} onChange={setDue} />
+      </Modal>
     </div>
   );
 }

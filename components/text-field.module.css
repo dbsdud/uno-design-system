@@ -1,5 +1,8 @@
 .field { display: grid; gap: var(--uno-space-1); color: var(--uno-text); font: var(--uno-control-size)/var(--uno-leading-normal) var(--uno-font); }
 .field label { font-weight: 600; }
+.box { position: relative; }
+.box > button { position: absolute; inset: 0 0 0 auto; }
+.box input[data-end] { padding-right: var(--uno-touch); }
 .field input {
   box-sizing: border-box;
   width: 100%;
