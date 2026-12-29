@@ -197,3 +197,21 @@ export function Ranges() {
     </div>
   );
 }
+
+const fruits = ["사과", "바나나", "포도", "복숭아", "수박"];
+export function SearchField() {
+  const [query, setQuery] = useState("");
+  const box = useRef<HTMLInputElement>(null);
+  const found = fruits.filter((name) => name.includes(query.trim()));
+  return (
+    <div className={s.narrow}>
+      <div className={s.search}>
+        <Icon name="search" />
+        <input ref={box} type="search" aria-label="과일 검색" placeholder="예: 사과" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />
+        {query && <button type="button" aria-label="검색어 비우기" onClick={() => { setQuery(""); box.current!.focus(); }}><Icon name="close" /></button>}
+      </div>
+      <p className={s.note} role="status">{found.length ? `${found.length}개` : `「${query.trim()}」을 찾지 못했어요`}</p>
+      <ul className={s.rows}>{found.map((name) => <li key={name}>{name}</li>)}</ul>
+    </div>
+  );
+}

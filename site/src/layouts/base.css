@@ -46,6 +46,7 @@ h1 { margin: 0; font-size: clamp(var(--uno-size-2xl), 5vw, var(--uno-size-3xl));
   & .d { fill: var(--uno-danger); }
   & .a { fill: var(--uno-accent); }
   & .ok { fill: var(--uno-success); }
+  & .warn { fill: color-mix(in oklab, var(--uno-warning) 22%, var(--uno-surface)); }
   & .star { fill: var(--uno-star); stroke: var(--uno-warning); stroke-width: 1.5; }
   & rect.star { stroke: none; }
   & .l { stroke: var(--uno-text); }

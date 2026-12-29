@@ -37,6 +37,7 @@ export const demos: Record<string, ComponentType> = {
   radio: inputs.Radios,
   rating: inputs.Rating,
   "segmented-control": inputs.Segmented,
+  "search-field": inputs.SearchField,
   stepper: inputs.Stepper,
   switch: inputs.Switches,
 
@@ -45,11 +46,15 @@ export const demos: Record<string, ComponentType> = {
   bookmark: reactions.Bookmark,
   "wishlist-button": reactions.Wishlist,
 
+  banner: overlays.Banner,
   drawer: overlays.Drawer,
+  "floating-panel": overlays.FloatingPanel,
   popover: overlays.Popover,
   snackbar: overlays.Snackbar,
   tooltip: overlays.Tooltips,
 
+  disclosure: layout.Disclosure,
+  list: layout.List,
   "infinite-scroll": layout.InfiniteScroll,
   "pull-to-refresh": layout.PullToRefresh,
   "page-indicator": layout.PageIndicator,
@@ -60,6 +65,8 @@ export const demos: Record<string, ComponentType> = {
   dot: status.Dot,
   "live-badge": status.LiveBadge,
   pulse: status.Pulse,
+  tag: status.Tag,
+  ticker: status.Ticker,
 
   spinner: waiting.Spinner,
   "dot-loading": waiting.DotLoading,

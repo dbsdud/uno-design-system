@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BottomSheet } from "../../../components/bottom-sheet";
 import { Button } from "../../../components/button";
 import { closeOnMove, place } from "../../../components/place";
 import { toast, Toaster } from "../../../components/toast";
@@ -88,6 +89,61 @@ export function Tooltips() {
         ))}
       </div>
       <p className={s.note}>마우스를 올리거나 Tab으로 옮겨 보세요.</p>
+    </div>
+  );
+}
+
+export function FloatingPanel() {
+  const [sheet, setSheet] = useState(false);
+  const opener = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const show = (button: HTMLElement) => {
+    opener.current = button;
+    if (window.matchMedia("(max-width: 639px)").matches) return setSheet(true);
+    if (!panel.current!.matches(":popover-open")) panel.current!.showPopover();
+    panel.current!.focus();
+  };
+  const close = () => {
+    panel.current!.hidePopover();
+    opener.current!.focus();
+  };
+  const video = <div className={s.photo}><p>새벽 기차 여행</p></div>;
+  return (
+    <div className={s.stack}>
+      <Button onClick={(e) => show(e.currentTarget)}>방송 보기</Button>
+      <p className={s.note}>창을 열어 둔 채 이 페이지를 밀거나 눌러 보세요.</p>
+      <div ref={panel} popover="manual" role="dialog" aria-label="생방송" tabIndex={-1} className={`${s.popover} ${s.floating}`} onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
+        <div className={s.setting}><strong>생방송</strong><Button variant="ghost" aria-label="닫기" onClick={close}><Icon name="close" /></Button></div>
+        {video}
+      </div>
+      <BottomSheet open={sheet} onClose={() => setSheet(false)} title="생방송">{video}</BottomSheet>
+    </div>
+  );
+}
+
+export function Banner() {
+  const [state, setState] = useState<"failed" | "loading" | "ok">("failed");
+  const news = useRef<HTMLElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const retry = () => {
+    if (state === "loading") return;
+    setState("loading");
+    timer.current = setTimeout(() => {
+      news.current!.focus(); // 버튼이 사라지기 전에 초점을 옮긴다
+      setState("ok");
+    }, 800);
+  };
+  return (
+    <div className={s.narrow}>
+      <div className={state === "ok" ? undefined : s.banner}>
+        <p role="status">{state === "ok" ? "" : <><Icon name="alert" />{state === "failed" ? "새 소식을 불러오지 못했어요" : "다시 불러오는 중"}</>}</p>
+        {state !== "ok" && <Button aria-disabled={state === "loading"} onClick={retry}>다시 시도</Button>}
+      </div>
+      <section ref={news} tabIndex={-1} aria-label="최근 소식">
+        <ul className={s.rows}>{[state === "ok" && "방금 들어온 소식", "아침에 받은 소식", "어제 받은 소식"].filter(Boolean).map((t) => <li key={String(t)}>{t}</li>)}</ul>
+      </section>
+      {state === "ok" && <Button onClick={() => setState("failed")}>실패한 모습 보기</Button>}
     </div>
   );
 }

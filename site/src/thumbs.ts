@@ -44,6 +44,7 @@ export const thumbs: Record<string, string> = {
   "suggested-input": box(28, 20, 104, 30, "sb") + bar(38, 32, 34, "k") + box(28, 58, 32, 20, "q", 10) + bar(36, 65.500, 16, "p", 5) + box(64, 58, 32, 20, "s", 10) + bar(72, 65.500, 16, "m", 5) + box(100, 58, 32, 20, "s", 10) + bar(108, 65.500, 16, "m", 5),
   "date-picker": box(34, 8, 92, 84, "s", 8) + bar(64, 17, 32, "k") + dot(80, 60, 8, "p") + each([34, 47, 60, 73], (y) => each([48, 64, 80, 96, 112], (x) => (x === 80 && y === 60 ? dot(x, y, 2, "w") : dot(x, y, 2.500, "m")))),
   "date-range-picker": box(34, 8, 92, 84, "s", 8) + bar(64, 17, 32, "k") + box(56, 52, 48, 16, "q", 8) + dot(64, 60, 8, "p") + dot(96, 60, 8, "p") + each([34, 47, 73], (y) => each([48, 64, 80, 96, 112], (x) => dot(x, y, 2.500, "m"))) + dot(48, 60, 2.500, "m") + dot(112, 60, 2.500, "m") + dot(80, 60, 2.500, "p") + dot(64, 60, 2, "w") + dot(96, 60, 2, "w"),
+  "search-field": box(24, 34, 112, 32, "sb", 8) + line("M43 55a7 7 0 1 0 0-14 7 7 0 0 0 0 14M48 53l5 5", "lm") + bar(62, 47, 38, "k") + line("M119 46l8 8M127 46l-8 8", "lm"),
 
   // 반응 버튼
   bookmark: icon(RIBBON, 20, 26, 2, "lm") + arrow(70, 50, 18, 0) + icon(RIBBON, 92, 26, 2, "k"),
@@ -53,6 +54,8 @@ export const thumbs: Record<string, string> = {
 
   // 띄우는 창·알림
   "bottom-sheet": phone(rows([20, 32]) + line("M50 52v31a9 9 0 0 0 9 9h42a9 9 0 0 0 9-9V52a8 8 0 0 0-8-8H58a8 8 0 0 0-8 8Z", "sb") + bar(72, 49, 16, "m", 3) + bar(60, 60, 30, "k") + box(60, 74, 40, 11, "p", 4)),
+  banner: page(box(32, 20, 96, 20, "warn", 5) + bar(40, 27, 42, "k") + box(100, 24, 22, 12, "s", 3) + rows([52, 64, 76], 38, 78)),
+  "floating-panel": page(rows([24, 36, 48, 60, 72], 34, 56) + box(80, 38, 64, 52, "sb") + bar(88, 45, 26, "k") + box(88, 57, 48, 25, "q", 4)),
   drawer: page(bar(84, 26, 40) + bar(84, 40, 30) + line("M30 12H70V88H30a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6Z", "sb") + each([26, 40, 54], (y, i) => bar(33, y, 28 - i * 4, i ? "m" : "k"))),
   "dropdown-menu": box(36, 12, 48, 22) + bar(44, 20, 20) + line("M70 21l4 4 4-4") + box(36, 39, 88, 50, "sb") + box(41, 44, 78, 13, "m", 4) + bar(48, 47.500, 38, "k") + bar(48, 63, 46) + bar(48, 76, 30, "d"),
   modal: page(box(24, 12, 112, 76, "shade") + box(48, 26, 64, 48, "sb") + bar(58, 36, 34, "k") + bar(58, 47, 44) + box(80, 58, 24, 10, "p", 3)),
@@ -64,6 +67,8 @@ export const thumbs: Record<string, string> = {
   // 배치·이동
   card: box(36, 14, 88, 72, "sb", 9) + box(44, 22, 72, 26, "q", 5) + bar(44, 56, 46, "k") + bar(44, 69, 64),
   "empty-state": box(28, 12, 104, 76, "dash") + bar(56, 30, 48, "k") + bar(48, 43, 64) + box(60, 58, 40, 16, "p", 5),
+  disclosure: bar(34, 20, 52, "k") + line("M116 25l5-5 5 5") + bar(34, 35, 88) + bar(34, 46, 70) + line("M26 60H134", "hair") + bar(34, 71, 60, "k") + line("M116 72l5 5 5-5"),
+  list: each([0, 1, 2], (i) => bar(30, 16 + i * 28, 84 - i * 10, "k") + bar(30, 27 + i * 28, 40) + (i < 2 ? line(`M24 ${38 + i * 28}H136`, "hair") : "")),
   "infinite-scroll": phone(rows([18, 30, 42, 54]) + bar(60, 66, 40, "ghost") + bar(60, 78, 30, "ghost")) + arrow(126, 34, 0, 32),
   "page-indicator": box(40, 14, 80, 52, "q", 8) + each([0, 1, 2, 3], (i) => (i === 1 ? bar(68, 76, 16, "p") : dot(i ? 72 + i * 10 : 61, 79, 3, "m"))),
   "pull-to-refresh": phone(ring(80, 26, 8, 0.7) + line("M50 42H110", "hair") + rows([52, 64, 76])) + arrow(126, 20, 0, 30),
@@ -74,6 +79,8 @@ export const thumbs: Record<string, string> = {
   "live-badge": box(50, 36, 60, 28, "d", 7) + dot(63, 50, 4, "wt") + text(87, 55, "LIVE", "wt"),
   "notification-badge": icon(BELL, 48, 24, 2.200, "lm") + box(82, 18, 30, 22, "d", 11) + text(97, 34, "12", "wt"),
   "typing-indicator": line("M46 26h68a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12H60l-14 10V72a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12Z", "m") + each([0, 1, 2], (i) => dot(64 + i * 16, i === 1 ? 45 : 50, 4.500, "u")),
+  tag: box(28, 24, 36, 20, "d", 5) + text(46, 38.500, "속보", "wt", 11) + bar(72, 31, 56) + box(28, 56, 36, 20, "m", 5) + text(46, 70.500, "마감", "k", 11) + bar(72, 63, 44),
+  ticker: line("M0 34H160M0 66H160", "hair") + bar(-10, 47, 44, "k") + dot(46, 50, 2.500, "u") + bar(58, 47, 54, "k") + dot(124, 50, 2.500, "u") + bar(136, 47, 40, "k") + arrow(96, 82, -32, 0),
 
   // 기다림·진행
   "button-loading": box(14, 34, 54, 32, "p", 8) + line("M41 42a8 8 0 1 1-8 8", "lw") + arrow(76, 50, 14, 0) + box(98, 34, 48, 32, "p", 8) + check(121, 50),

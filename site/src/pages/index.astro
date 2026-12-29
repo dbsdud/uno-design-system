@@ -14,6 +14,7 @@ if (missing.length) throw new Error(`미리보기가 없거나 사전에 없는 
   <h1>무엇을 찾으세요?</h1>
   <p class="lead">이름을 몰라도 돼요. 생김새나 움직임을 적어 보세요.</p>
   <search>
+    <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 20 20" /></svg>
     <input type="search" aria-label="사전 검색" placeholder="예: 아래에서 올라오는 창" autocomplete="off" spellcheck="false" />
     <button class="empty" type="button" aria-label="검색어 비우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
   </search>
@@ -58,9 +59,10 @@ if (missing.length) throw new Error(`미리보기가 없거나 사전에 없는 
   search { position: relative; display: block; }
   .empty { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: var(--uno-touch); height: var(--uno-touch); padding: 0; border: 0; border-radius: var(--uno-radius-md); background: transparent; color: var(--uno-text-muted); cursor: pointer; }
   .empty[hidden] { display: none; }
+  .lens { position: absolute; top: 15px; left: 14px; width: 22px; height: 22px; fill: none; stroke: var(--uno-text-muted); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
   .empty svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   input::-webkit-search-cancel-button { display: none; } /* 브라우저마다 다르게 생겨 직접 만든 버튼을 쓴다 */
-  input { appearance: none; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 0 var(--uno-space-12) 0 var(--uno-space-4); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: inherit; font: var(--uno-size-lg) var(--uno-font); }
+  input { appearance: none; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 0 var(--uno-space-12); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: inherit; font: var(--uno-size-lg) var(--uno-font); }
   input::placeholder { color: var(--uno-text-muted); opacity: 1; }
   .none:not(:empty) { margin: var(--uno-space-8) 0 var(--uno-space-3); }
   .clear { min-height: var(--uno-touch); padding: 0 var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: inherit; font: 600 var(--uno-size-sm) var(--uno-font); cursor: pointer; }

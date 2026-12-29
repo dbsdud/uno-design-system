@@ -191,10 +191,55 @@
 .stagger li { padding: 10px 0; border-bottom: 1px solid var(--uno-line); transition: opacity var(--uno-time-panel) var(--uno-ease-out), transform var(--uno-time-panel) var(--uno-ease-out); transition-delay: calc(var(--i) * 30ms); }
 @starting-style { .stagger li { opacity: 0; transform: translateY(8px); } }
 
+/* 사전에만 있고 부품은 없는 것 */
+.search { position: relative; }
+.search input { appearance: none; box-sizing: border-box; width: 100%; min-height: var(--uno-touch); margin: 0; padding: 0 var(--uno-touch); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: inherit; font: inherit; }
+.search input::placeholder { color: var(--uno-text-muted); opacity: 1; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search > svg { position: absolute; top: calc((var(--uno-touch) - 20px) / 2); left: 12px; color: var(--uno-text-muted); pointer-events: none; }
+.search button { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: var(--uno-touch); height: var(--uno-touch); padding: 0; border: 0; border-radius: var(--uno-radius-md); background: none; color: var(--uno-text-muted); cursor: pointer; }
+.folds { max-width: 26rem; margin: 0 auto; }
+.folds details + details, .links li + li { border-top: 1px solid var(--uno-line); }
+.folds summary { display: flex; align-items: center; justify-content: space-between; gap: var(--uno-space-3); min-height: 52px; font-weight: 600; list-style: none; cursor: pointer; }
+.folds summary::-webkit-details-marker { display: none; }
+.folds summary svg { flex: none; color: var(--uno-text-muted); transition: transform var(--uno-time-small) var(--uno-ease-in-out); }
+.folds [open] svg { transform: rotate(180deg); }
+.folds p { margin: 0; padding-bottom: var(--uno-space-4); color: var(--uno-text-muted); }
+.links { max-width: 26rem; margin: 0 auto; padding: 0; list-style: none; }
+.links a { display: block; padding: var(--uno-space-3); border: 0; color: inherit; text-decoration: none; }
+.links a:active { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
+@media (hover: hover) { .links a:hover { color: var(--uno-brand-text); } }
+.links small { display: block; color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
+.tagged { display: grid; gap: var(--uno-space-3); width: fit-content; margin: 0 auto; padding: 0; list-style: none; }
+.tagged li { display: flex; align-items: center; gap: var(--uno-space-2); }
+.tag { flex: none; padding: 2px var(--uno-space-2); border-radius: var(--uno-radius-sm); background: color-mix(in oklab, var(--uno-text) 9%, var(--uno-surface)); font-size: var(--uno-size-xs); font-weight: 700; }
+.tag[data-tone="danger"] { background: var(--uno-danger); color: var(--uno-bg); }
+.tag[data-tone="accent"] { background: var(--uno-accent); color: var(--uno-on-accent); }
+.ticker { display: flex; align-items: center; gap: var(--uno-space-2); border-block: 1px solid var(--uno-line); }
+.tape { flex: 1; min-width: 0; overflow: hidden; }
+.tape > div { display: flex; width: max-content; animation: tape var(--time, 30s) linear infinite; }
+.tape:focus-within > div, .tape[data-paused] > div { animation-play-state: paused; }
+@media (hover: hover) { .tape:hover > div { animation-play-state: paused; } }
+.tape ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.tape a { display: flex; align-items: center; min-height: var(--uno-touch); margin-right: var(--uno-space-8); border: 0; color: inherit; text-decoration: none; white-space: nowrap; }
+.tape a:focus-visible { outline-offset: -2px; }
+@keyframes tape { to { transform: translateX(-50%); } }
+.floating { inset: auto var(--uno-space-4) var(--uno-space-4) auto; width: 20rem; padding-top: var(--uno-space-2); transform-origin: bottom right; }
+.floating:focus { outline: none; }
+.floating:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: 2px; }
+.floating .photo { width: 100%; }
+.floating .photo p { margin-bottom: var(--uno-space-3); color: inherit; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--uno-space-2); padding: var(--uno-space-2) var(--uno-space-2) var(--uno-space-2) var(--uno-space-3); border-radius: var(--uno-radius-md); background: color-mix(in oklab, var(--uno-warning) 14%, var(--uno-surface)); transition: opacity var(--uno-time-small) var(--uno-ease-out); }
+.banner p { display: flex; align-items: center; gap: var(--uno-space-2); font-size: var(--uno-size-sm); }
+.banner svg { flex: none; color: var(--uno-warning); }
+@starting-style { .banner { opacity: 0; } }
+
 /* 움직임 줄이기: 이동과 되풀이를 없애고 색과 흐려짐만 남긴다. 부품(components/)은 각자 지킨다 */
 @media (prefers-reduced-motion: reduce) {
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition-property: opacity, color, background-color, border-color, visibility, display, overlay !important; }
   .calm .confetti { display: none; }
+  .calm .tape { overflow-x: auto; }
+  .calm .tape [inert], .calm .ticker > button { display: none; }
   .calm .drawer:is(:not([open]), [data-closing]) { transform: none; opacity: 0; }
   .calm .popover, .calm .box { transform: none !important; }
   .calm .box[data-kind="slide"]:not([data-on]) { opacity: 0; }
