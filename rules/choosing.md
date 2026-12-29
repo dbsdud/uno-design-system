@@ -12,6 +12,7 @@
 | 대상 하나에 할 일이 여러 개 | [드롭다운 메뉴](../dictionary/dropdown-menu.md) | 버튼을 모두 늘어놓기 |
 | 자주 쓰는 답이 있지만 다른 답도 받음 | [추천 입력](../dictionary/suggested-input.md) | 선택 목록에 "기타"를 넣고 칸을 따로 두기 |
 | 요일을 보며 하루를 고름 | [날짜 선택](../dictionary/date-picker.md) | 연, 월, 일 선택 목록 세 개 |
+| 시작과 끝이 한 쌍인 날짜 | [기간 선택](../dictionary/date-range-picker.md) | 서로 모르는 날짜 선택 두 개 |
 | 입력 항목이 5개 이상 | 별도 페이지 | 모달, 바텀 시트 |
 
 ### C1. 물어보기 전에 되돌릴 수 있게 만든다
