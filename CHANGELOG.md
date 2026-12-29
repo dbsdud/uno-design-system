@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/dbsdud/uno-design-system/compare/v1.4.0...v1.4.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* 막힌 버튼을 흐리게 표시 ([#54](https://github.com/dbsdud/uno-design-system/issues/54)) ([#55](https://github.com/dbsdud/uno-design-system/issues/55)) ([2ba5a4f](https://github.com/dbsdud/uno-design-system/commit/2ba5a4f20661f95a377e8fc44b2fc93200178e39))
+
 ## [1.4.0](https://github.com/dbsdud/uno-design-system/compare/v1.3.0...v1.4.0) (2026-12-29)
 
 
