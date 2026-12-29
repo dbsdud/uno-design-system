@@ -153,6 +153,14 @@
 /* 움직임 */
 .launch { display: inline-grid; animation: launch calc(var(--uno-time-press) + var(--uno-time-panel)) var(--uno-ease-out); }
 @keyframes launch { 30% { opacity: 1; transform: translate(-3px, 3px); } 85% { opacity: 0; transform: translate(20px, -20px); } 86% { opacity: 0; transform: none; } }
+.morph { position: relative; isolation: isolate; display: grid; place-items: center; width: 14rem; height: var(--uno-touch); padding: 0; border: 0; border-radius: var(--uno-radius-sm); background: none; color: var(--uno-on-brand); font: 600 var(--uno-control-size) var(--uno-font); cursor: pointer; transition: transform var(--uno-time-press) var(--uno-ease-out); }
+.morph:active { transform: scale(0.97); }
+.morph::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--uno-brand); clip-path: inset(0 round var(--uno-radius-sm)); transition: clip-path var(--uno-time-panel) var(--uno-ease-in-out); }
+.morph:is([data-state="late"], [data-state="done"])::before { clip-path: inset(0 calc(50% - var(--uno-touch) / 2) round calc(var(--uno-touch) / 2)); }
+.morph > * { grid-area: 1 / 1; transition: opacity var(--uno-time-press) var(--uno-ease-out); }
+.morph .spinner { border-color: currentColor; border-right-color: transparent; }
+.morph > .calmText, .morph:not([data-state="late"]) > .spinner, .morph:not([data-state="done"]) > svg, .morph:is([data-state="late"], [data-state="done"]) > span { opacity: 0; }
+.stackSmall .morph + p { min-height: 1.5em; } /* 글이 나타나도 아래가 밀리지 않는다 */
 .result { display: grid; justify-items: center; gap: var(--uno-space-3); min-height: 6.5rem; }
 .check { fill: none; stroke: var(--uno-success); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .check > * { stroke-dasharray: 1; animation: draw var(--uno-time-screen) var(--uno-ease-out); }
@@ -237,7 +245,9 @@
 /* 움직임 줄이기: 이동과 되풀이를 없애고 색과 흐려짐만 남긴다. 부품(components/)은 각자 지킨다 */
 @media (prefers-reduced-motion: reduce) {
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition-property: opacity, color, background-color, border-color, visibility, display, overlay !important; }
-  .calm .confetti { display: none; }
+  .calm .confetti, .calm .morph > :is(i, svg) { display: none; }
+  .calm .morph::before { clip-path: inset(0 round var(--uno-radius-sm)) !important; }
+  .calm .morph > .calmText { opacity: 1; }
   .calm .tape { overflow-x: auto; }
   .calm .tape [inert], .calm .ticker > button { display: none; }
   .calm .drawer:is(:not([open]), [data-closing]) { transform: none; opacity: 0; }

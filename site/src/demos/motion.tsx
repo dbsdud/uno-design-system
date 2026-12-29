@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { Button } from "../../../components/button";
 import { TextField } from "../../../components/text-field";
 import s from "./demos.module.css";
-import { flip, Icon, ms, reduced } from "./util";
+import { flip, Icon, ms, reduced, useWork } from "./util";
 
 export function Anticipation() {
   const [sent, setSent] = useState(0);
@@ -23,6 +23,31 @@ export function CheckDraw() {
         {paid && <><svg className={s.check} viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1" /><path d="M14 24.500l7 7 13-14" pathLength="1" /></svg><strong>결제가 끝났어요</strong></>}
       </div>
       <Button variant={paid ? "secondary" : "primary"} onClick={() => setPaid(!paid)}>{paid ? "처음으로" : "결제하기"}</Button>
+    </div>
+  );
+}
+
+function MorphButton() {
+  const { state, run } = useWork(2200);
+  const text = state === "late" ? "결제하는 중" : state === "done" ? "결제했어요" : "";
+  return (
+    <>
+      <button type="button" className={s.morph} data-state={state} aria-label="24,900원 결제하기" aria-disabled={state !== "idle" || undefined} onClick={state === "idle" ? run : undefined}>
+        <span>24,900원 결제하기</span>
+        <span className={s.calmText}>{text}</span>
+        <i className={s.spinner} />
+        <Icon name="check" />
+      </button>
+      <p className={s.note} role="status">{text}</p>
+    </>
+  );
+}
+export function Morph() {
+  const [round, setRound] = useState(0);
+  return (
+    <div className={s.stackSmall}>
+      <MorphButton key={round} />
+      <Button variant="ghost" onClick={() => setRound(round + 1)}>처음으로</Button>
     </div>
   );
 }

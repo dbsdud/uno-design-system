@@ -149,3 +149,35 @@ test("검색란을 비우면 초점이 칸에 남는다", async ({ page }) => {
   await expect(box).toHaveValue("");
   await expect(box).toBeFocused();
 });
+
+test("모프는 자리를 그대로 두고 모양만 줄이며 두 번 실행하지 않는다", async ({ page }) => {
+  await page.goto("/dictionary/morph/");
+  const pay = page.getByRole("button", { name: "24,900원 결제하기" });
+  const shape = () => pay.evaluate((el) => getComputedStyle(el, "::before").clipPath);
+  const again = page.getByRole("button", { name: "처음으로" });
+  const [size, below, wide] = [await pay.boundingBox(), await again.boundingBox(), await shape()];
+  await pay.click();
+  await expect(page.getByRole("status")).toHaveText("결제하는 중");
+  await expect.poll(shape).not.toBe(wide);
+  await pay.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("결제했어요");
+  await page.mouse.move(0, 0);
+  await expect.poll(() => pay.boundingBox()).toEqual(size);
+  expect(await again.boundingBox()).toEqual(below);
+  await expect(pay).toBeFocused();
+  await pay.press("Enter");
+  await page.waitForTimeout(400); // 다시 실행됐다면 300ms 뒤에 바뀐다
+  await expect(page.getByRole("status")).toHaveText("결제했어요");
+});
+
+test("모프는 움직임 줄이기에서 모양을 유지하고 글로 알린다", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+  await page.goto("/dictionary/morph/");
+  const pay = page.getByRole("button", { name: "24,900원 결제하기" });
+  const shape = () => pay.evaluate((el) => getComputedStyle(el, "::before").clipPath);
+  const wide = await shape();
+  await pay.click();
+  await expect(pay.getByText("결제하는 중")).toHaveCSS("opacity", "1");
+  expect(await shape()).toBe(wide);
+  await page.context().close();
+});
