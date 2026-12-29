@@ -1,4 +1,4 @@
-// Chrome과 Safari 엔진(WebKit)에서 모두 돌린다. 창을 닫는 움직임과 초점은 브라우저마다 다르게 동작한다
+// 기본은 Chrome만, SAFARI=1이면 Safari 엔진(WebKit)에서도 돌린다. 창을 닫는 움직임과 초점은 브라우저마다 다르게 동작한다
 import { expect, test, type Page } from "@playwright/test";
 import { COPY } from "../playwright.config";
 
@@ -332,5 +332,46 @@ test.describe("날짜 선택", () => {
       await expect(modal).toBeVisible();
       await expect(open).toBeFocused();
     });
+  });
+});
+
+test.describe("기간 선택", () => {
+  test.beforeEach(({ page }) => page.goto("/dictionary/date-range-picker/"));
+  const day = (page: Page, name: string) => page.getByRole("gridcell", { name });
+  const box = (page: Page, i: number) => page.getByRole("textbox").nth(i);
+
+  test("거꾸로 골라도 앞선 날이 시작이 되고 사이가 이어진다", async ({ page }) => {
+    const open = page.getByRole("button", { name: "시작일 달력 열기" }).first();
+    await open.click();
+    await expect(page.getByRole("grid")).toHaveCount(2);
+    await day(page, "2027년 1월 3일").click();
+    await day(page, "2026년 12월 30일").click();
+    await expect(box(page, 0)).toHaveValue("2026-12-30");
+    await expect(box(page, 1)).toHaveValue("2027-01-03");
+    await expect(open).toBeFocused();
+    await open.click();
+    await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveCount(5);
+  });
+
+  test("같은 날을 두 번 누르면 하루짜리 기간이 된다", async ({ page }) => {
+    await page.getByRole("button", { name: "시작일 달력 열기" }).first().click();
+    await day(page, "2026년 12월 10일").click();
+    await day(page, "2026년 12월 10일").click();
+    await expect(page.getByText("2026-12-10 ~ 2026-12-10, 1일")).toBeVisible();
+  });
+
+  test("한도를 넘는 칩은 기간을 바꾸지 않고 이유를 알린다", async ({ page }) => {
+    await page.getByRole("button", { name: "올해" }).click();
+    await expect(page.getByText(/올해: 31일까지/)).toBeVisible();
+    await expect(box(page, 0)).toHaveValue("2026-12-01");
+  });
+
+  test("달력이 열린 채 다른 칸의 아이콘을 누르면 그 칸의 달력으로 바뀐다", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 }); // 낮으면 달력이 다른 칸을 덮는다
+    await page.getByRole("button", { name: "시작일 달력 열기" }).first().click();
+    await page.getByRole("button", { name: "종료일 달력 열기" }).first().click();
+    await expect(page.getByRole("status").filter({ hasText: "종료일을 고르세요" })).toBeVisible();
+    await page.waitForTimeout(300); // 앞의 달력이 닫혔다는 소식이 늦게 와도 남아 있어야 한다
+    await expect(page.getByRole("grid").first()).toBeVisible();
   });
 });

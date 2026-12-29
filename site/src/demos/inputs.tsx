@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Button } from "../../../components/button";
 import { Chip } from "../../../components/chip";
 import { DatePicker } from "../../../components/date-picker";
+import { DateRangePicker } from "../../../components/date-range-picker";
 import { weekday } from "../../../components/dates";
 import { Modal } from "../../../components/modal";
 import { Select as SelectField } from "../../../components/select";
@@ -180,6 +181,19 @@ export function Dates() {
       <Modal open={open} onClose={() => setOpen(false)} title="마감일 정하기" footer={<Button variant="primary" onClick={() => setOpen(false)}>정하기</Button>}>
         <DatePicker label="마감일" value={due} onChange={setDue} />
       </Modal>
+    </div>
+  );
+}
+
+const quick = [{ label: "최근 7일", from: "2026-12-23", to: "2026-12-29" }, { label: "이번 달", from: "2026-12-01", to: "2026-12-31" }, { label: "올해", from: "2026-01-01", to: "2026-12-31" }];
+const full = (date: string) => date === "2027-01-05";
+export function Ranges() {
+  const [search, setSearch] = useState({ from: "2026-12-01", to: "2026-12-29" });
+  const [stay, setStay] = useState({ from: "", to: "" });
+  return (
+    <div className={s.narrow}>
+      <DateRangePicker label="조회 기간" value={search} onChange={setSearch} presets={quick} maxDays={31} />
+      <DateRangePicker label="숙박 기간" hint="1월 5일은 예약이 찼어요" value={stay} onChange={setStay} min="2026-12-29" isDisabled={full} blockDisabledInside minDays={2} />
     </div>
   );
 }

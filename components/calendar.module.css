@@ -9,21 +9,32 @@
 .header button[aria-disabled="true"] { opacity: 0.4; }
 .header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+.pages { display: grid; gap: var(--uno-space-6); }
+.calendar[data-months="2"] { max-width: none; }
+.calendar[data-months="2"] .pages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 제목을 각자의 달 가운데에 둔다 */
+.calendar[data-months="2"] .header span:first-of-type { margin-right: calc(2 * var(--uno-control-height) + var(--uno-space-3)); }
+.calendar[data-months="2"] .header span:last-of-type { margin-left: calc(2 * var(--uno-control-height) + var(--uno-space-3)); }
+
 .grid > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
 .grid span { display: grid; place-items: center; height: var(--uno-control-height); }
 .grid [role="columnheader"] { color: var(--uno-text-muted); font-size: var(--uno-size-xs); }
 .grid button { position: relative; width: 100%; height: var(--uno-control-height); font-variant-numeric: tabular-nums; isolation: isolate; }
 /* 누르는 영역은 칸 전체, 보이는 동그라미는 그 안에 그린다 */
 .grid button::before { content: ""; position: absolute; z-index: -1; top: 50%; left: 50%; width: min(100% - 4px, var(--uno-control-height) - 4px); aspect-ratio: 1; translate: -50% -50%; box-sizing: border-box; border-radius: var(--uno-radius-full); transition: background-color var(--uno-time-press) var(--uno-ease-out); }
+/* 시작과 끝 사이를 잇는 띠 */
+.grid button[data-band]::after { content: ""; position: absolute; z-index: -2; inset: 4px 0; background: var(--uno-selected); }
+.grid button[data-band="start"]::after { left: 50%; }
+.grid button[data-band="end"]::after { right: 50%; }
 .grid button:focus-visible { outline: none; }
 .grid button:focus-visible::before { outline: 2px solid var(--uno-brand-text); outline-offset: 1px; }
 .grid button[aria-current="date"] { font-weight: 700; }
 .grid button[aria-current="date"]::before { border: 1.5px solid var(--uno-brand-text); }
-.grid button[aria-selected="true"] { color: var(--uno-on-brand); font-weight: 700; }
-.grid button[aria-selected="true"]::before { background: var(--uno-brand); }
-.grid button[aria-selected="true"][aria-current="date"]::before { box-shadow: inset 0 0 0 2px var(--uno-surface); }
-.grid button[aria-disabled="true"]:not([aria-selected="true"]) { color: color-mix(in oklab, var(--uno-text-muted) 60%, var(--uno-surface)); text-decoration: line-through; }
+.grid button[data-edge] { color: var(--uno-on-brand); font-weight: 700; }
+.grid button[data-edge]::before { background: var(--uno-brand); }
+.grid button[data-edge][aria-current="date"]::before { box-shadow: inset 0 0 0 2px var(--uno-surface); }
+.grid button[aria-disabled="true"]:not([data-edge]) { color: color-mix(in oklab, var(--uno-text-muted) 60%, var(--uno-surface)); text-decoration: line-through; }
 
 @media (hover: hover) {
-  .header button:not([aria-disabled="true"]):hover, .grid button:not([aria-disabled="true"], [aria-selected="true"]):hover::before { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
+  .header button:not([aria-disabled="true"]):hover, .grid button:not([aria-disabled="true"], [data-edge]):hover::before { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
 }

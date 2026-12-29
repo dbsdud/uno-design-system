@@ -65,3 +65,27 @@ export function dateProblem(date: string, { min, max, isDisabled }: DateLimits):
   if (max && date > max) return `${max}까지 고를 수 있어요`;
   return isDisabled?.(date) ? "고를 수 없는 날이에요. 다른 날을 골라 주세요" : null;
 }
+
+export type RangeLimits = DateLimits & {
+  minDays?: number;
+  maxDays?: number;
+  /** 못 고르는 날이 기간 사이에 끼는 것도 막는다. 숙박 예약이 그렇다 */
+  blockDisabledInside?: boolean;
+};
+
+/** 양 끝을 포함한 일수 */
+export const countDays = (from: string, to: string) => (utc(to).getTime() - utc(from).getTime()) / 86_400_000 + 1;
+
+/** 두 날짜를 기간으로 쓸 수 없는 이유와 고치는 방법. 쓸 수 있으면 null */
+export function rangeProblem(from: string, to: string, limits: RangeLimits): string | null {
+  if (from > to) return "종료일이 시작일보다 빨라요. 시작일과 같거나 뒤인 날을 골라 주세요";
+  const wrong = dateProblem(from, limits) ?? dateProblem(to, limits);
+  if (wrong) return wrong;
+  const days = countDays(from, to);
+  if (limits.maxDays && days > limits.maxDays) return `${limits.maxDays}일까지 고를 수 있어요. 지금은 ${days}일이에요`;
+  if (limits.minDays && days < limits.minDays) return `${limits.minDays}일 이상 골라 주세요`;
+  if (limits.blockDisabledInside && limits.isDisabled) {
+    for (let date = from; date < to; date = addDays(date, 1)) if (limits.isDisabled(date)) return `고를 수 없는 날(${date})이 끼어 있어요. 이 날을 피해 골라 주세요`;
+  }
+  return null;
+}

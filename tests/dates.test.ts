@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { addDays, addMonths, dateProblem, firstWeekday, monthCells, parseDate } from "../components/dates";
+import { addDays, addMonths, countDays, dateProblem, firstWeekday, monthCells, parseDate, rangeProblem } from "../components/dates";
 
 test("여러 모양으로 쓴 날짜를 같은 날짜로 읽는다", () => {
   for (const text of ["2026-12-29", "20261229", "2026.12.29", " 2026. 12. 29. ", "2026/12/29", "2026년 12월 29일"]) expect(parseDate(text)).toBe("2026-12-29");
@@ -36,4 +36,25 @@ test("고를 수 없는 이유를 알려 준다. 양 끝은 고를 수 있다", 
   expect(dateProblem("2026-12-09", limits)).toContain("2026-12-10");
   expect(dateProblem("2026-12-21", limits)).toContain("2026-12-20");
   expect(dateProblem("2026-12-15", limits)).toContain("다른 날");
+});
+
+test("기간의 일수는 양 끝을 포함하고 달과 해를 넘겨도 맞다", () => {
+  expect(countDays("2026-12-29", "2026-12-29")).toBe(1);
+  expect(countDays("2026-12-29", "2027-01-03")).toBe(6);
+  expect(countDays("2028-02-28", "2028-03-01")).toBe(3);
+});
+
+test("최대·최소 기간은 그 일수까지 된다", () => {
+  const limits = { minDays: 2, maxDays: 30 };
+  expect(rangeProblem("2026-12-01", "2026-12-30", limits)).toBeNull();
+  expect(rangeProblem("2026-12-01", "2026-12-31", limits)).toContain("30일까지");
+  expect(rangeProblem("2026-12-01", "2026-12-02", limits)).toBeNull();
+  expect(rangeProblem("2026-12-01", "2026-12-01", limits)).toContain("2일 이상");
+  expect(rangeProblem("2026-12-02", "2026-12-01", {})).toContain("시작일");
+});
+
+test("사이의 못 고르는 날은 막도록 정했을 때만 어느 날인지 알려 준다", () => {
+  const isDisabled = (d: string) => d === "2026-12-25";
+  expect(rangeProblem("2026-12-24", "2026-12-26", { isDisabled })).toBeNull();
+  expect(rangeProblem("2026-12-24", "2026-12-26", { isDisabled, blockDisabledInside: true })).toContain("2026-12-25");
 });

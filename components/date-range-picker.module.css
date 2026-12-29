@@ -1,0 +1,11 @@
+.group { display: grid; gap: var(--uno-space-2); min-width: 0; margin: 0; padding: 0; border: 0; color: var(--uno-text); font: var(--uno-control-size)/var(--uno-leading-normal) var(--uno-font); }
+.group legend { margin-bottom: var(--uno-space-2); padding: 0; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--uno-space-2); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.500rem, 100%), 1fr)); gap: var(--uno-space-2); }
+.note, .error, .guide { margin: 0; font-size: var(--uno-size-xs); font-variant-numeric: tabular-nums; }
+.note { color: var(--uno-text-muted); }
+.note:empty { display: none; }
+.error { color: var(--uno-danger); }
+.guide { min-height: 2lh; margin-top: var(--uno-space-2); color: var(--uno-text-muted); font-family: var(--uno-font); line-height: var(--uno-leading-normal); text-align: center; } /* 두 줄이 되어도 달력이 밀리지 않는다 */
+.guide[data-problem] { color: var(--uno-danger); }
+@media (pointer: coarse) { .chips { row-gap: var(--uno-space-3); } } /* 44px로 넓힌 누르는 영역이 줄끼리 겹치지 않게 한다 */
