@@ -14,12 +14,13 @@
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--uno-time-press) var(--uno-ease-out), background-color var(--uno-time-press) var(--uno-ease-out);
+  transition: transform var(--uno-time-press) var(--uno-ease-out), background-color var(--uno-time-press) var(--uno-ease-out), opacity var(--uno-time-small) var(--uno-ease-out);
 }
 .button:active { transform: scale(0.97); }
 .button:focus-visible { outline: 2px solid var(--uno-brand-text); outline-offset: 2px; }
-.button:disabled { opacity: 0.5; cursor: not-allowed; }
-.button[aria-disabled="true"] { cursor: default; }
+.button:disabled, .button[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.button[aria-disabled="true"][data-loading] { opacity: 1; cursor: default; }
+.button[aria-disabled="true"]:not([data-loading]):focus-visible { outline-color: var(--uno-text); } /* 함께 흐려져도 테두리가 보이게 */
 .button:disabled:active, .button[aria-disabled="true"]:active { transform: none; }
 
 .primary { background: var(--uno-brand); color: var(--uno-on-brand); }
@@ -27,9 +28,9 @@
 .danger { background: var(--uno-danger); color: var(--uno-bg); }
 
 @media (hover: hover) {
-  .secondary:hover, .ghost:hover { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
-  .primary:hover { background: color-mix(in oklab, var(--uno-brand) 96%, var(--uno-on-brand)); }
-  .danger:hover { background: color-mix(in oklab, var(--uno-danger) 96%, var(--uno-bg)); }
+  .secondary:not(:disabled, [aria-disabled="true"]):hover, .ghost:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in oklab, var(--uno-text) 7%, var(--uno-surface)); }
+  .primary:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in oklab, var(--uno-brand) 96%, var(--uno-on-brand)); }
+  .danger:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in oklab, var(--uno-danger) 96%, var(--uno-bg)); }
 }
 @media (pointer: coarse) {
   .button { min-width: var(--uno-touch); }

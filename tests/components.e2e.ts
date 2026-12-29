@@ -176,6 +176,49 @@ test("처리 중인 버튼은 크기가 그대로이고 다시 눌러도 한 번
   await expect(page.getByText("저장한 횟수: 1")).toBeVisible();
 });
 
+test("막힌 버튼은 흐려지고 마우스에 반응하지 않으며 초점을 지킨다", async ({ page }) => {
+  await page.goto("/dictionary/snackbar/");
+  const button = page.getByRole("button", { name: "글 지우기" });
+  await expect(button).toHaveCSS("opacity", "1");
+  await button.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("aria-disabled", "true");
+  await expect(button).toHaveCSS("opacity", "0.5");
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS("outline-style", "solid");
+  // 흐려진 뒤에도 초점 테두리가 바탕과 3:1 이상 구분된다
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    const ratio = await button.evaluate((el) => {
+      const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true })!;
+      const rgb = () => [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      const light = (c: number[]) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+      let base: Element | null = el.parentElement;
+      while (base && getComputedStyle(base).backgroundColor === "rgba(0, 0, 0, 0)") base = base.parentElement;
+      ctx.fillStyle = getComputedStyle(base!).backgroundColor; ctx.fillRect(0, 0, 1, 1);
+      const under = light(rgb());
+      ctx.globalAlpha = 0.5; ctx.fillStyle = getComputedStyle(el).outlineColor; ctx.fillRect(0, 0, 1, 1);
+      const over = light(rgb());
+      return (Math.max(under, over) + 0.05) / (Math.min(under, over) + 0.05);
+    });
+    expect(ratio, colorScheme).toBeGreaterThanOrEqual(3);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  const background = () => button.evaluate(async (el) => { await Promise.all(el.getAnimations().map((a) => a.finished)); return getComputedStyle(el).backgroundColor; });
+  const before = await background();
+  await button.hover({ force: true });
+  expect(await background()).toBe(before);
+});
+
+test("처리 중인 버튼은 흐려지지 않는다", async ({ page }) => {
+  await page.goto("/dictionary/social-login/");
+  const [first, second] = [0, 1].map((i) => page.getByRole("region", { name: "시연" }).getByRole("button").nth(i));
+  await first!.click();
+  await expect(second!).toHaveCSS("opacity", "0.5"); // 함께 막힌 나머지 버튼
+  await expect(first!).toHaveAttribute("aria-disabled", "true");
+  await expect(first!).toHaveCSS("opacity", "1");
+});
+
 test("입력란의 오류가 칸과 연결된다", async ({ page }) => {
   await page.goto("/dictionary/text-field/");
   const field = page.getByRole("textbox", { name: "이메일" });

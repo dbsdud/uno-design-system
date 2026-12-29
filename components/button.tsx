@@ -17,6 +17,7 @@ export function Button({ variant = "secondary", loading = false, loadingLabel = 
       type={type}
       className={`${s.button} ${s[variant]} ${className}`}
       aria-disabled={loading || rest["aria-disabled"]}
+      data-loading={loading || undefined}
       aria-label={loading ? loadingLabel : rest["aria-label"]}
       onClick={(e) => {
         if (loading) return e.preventDefault(); // 양식 전송도 막는다
