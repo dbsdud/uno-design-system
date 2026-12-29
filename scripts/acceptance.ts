@@ -77,6 +77,12 @@ const cases: Case[] = [
     pass: (t: string) => t.includes("등록되지 않"),
   },
   {
+    name: "data-colors",
+    cwd: `${copies}/bloghub`,
+    prompt: "등락률 숫자를 어떻게 보여 줄지, 종류가 여덟 가지인 자료의 색을 어떻게 고를지 uno-design 기준으로 규칙 번호와 함께 알려줘",
+    pass: (t: string) => ["▲", "▼", "C13", "C14", "그 밖"].every((x) => t.includes(x)) && /6(개|가지|색)/.test(t),
+  },
+  {
     name: "compact",
     cwd: `${copies}/jansky`,
     prompt: "정보가 많은 지도 하단 바의 버튼 높이와 글자 크기를 uno-design 기준으로 정해줘. 마우스와 터치 기기를 나눠서 알려줘",
