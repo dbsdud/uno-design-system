@@ -307,9 +307,10 @@ test("꺾은선 차트에 마우스를 올리면 가까운 날의 값을 보여 
   const chart = demo.getByRole("img");
   const { x, y, width, height } = (await chart.boundingBox())!;
   const read = demo.locator("[data-readout]");
-  const last = await read.innerText();
+  const last = "일요일이번 주 210명지난주 160명";
+  await expect(read).toHaveText(last);
   await page.mouse.move(x + width * 0.3, y + height / 2);
-  await expect(read).not.toHaveText(last);
+  await expect(read).toHaveText("수요일이번 주 128명지난주 140명");
   await page.mouse.move(0, 0);
   await expect(read).toHaveText(last);
 });
