@@ -99,6 +99,7 @@ export const thumbs: Record<string, string> = {
   confetti: each([[80, 24, "p", 20], [52, 34, "star", -30], [108, 32, "a", 40], [38, 58, "d", 15], [122, 58, "p", -20], [66, 50, "a", 60], [96, 54, "star", 10], [54, 76, "p", 45], [104, 78, "d", -45], [80, 72, "a", 0]] as const, ([x, y, c, turn]) => `<rect x="${x - 5}" y="${y - 3}" width="10" height="6" rx="1" class="${c}" transform="rotate(${turn} ${x} ${y})"/>`),
   fade: each([0.150, 0.400, 0.700, 1], (o, i) => `<g opacity="${o}">${box(18 + i * 32, 37, 26, 26, "p", 6)}</g>`),
   "list-reorder": box(34, 16, 80, 18) + bar(42, 22, 34) + box(34, 41, 80, 18, "q") + bar(42, 47, 44, "p") + box(34, 66, 80, 18) + bar(42, 72, 28) + arrow(128, 74, 0, -46),
+  morph: box(12, 36, 62, 28, "p", 7) + bar(26, 47, 34, "w") + arrow(82, 50, 14, 0) + dot(124, 50, 17) + line("M124 41a9 9 0 1 1-9 9", "lw"),
   "press-feedback": box(36, 28, 88, 44, "dash", 10) + box(44, 33, 72, 34, "p", 8) + dot(80, 50, 9, "halo"),
   pulse: dot(80, 50, 32, "wave1") + dot(80, 50, 20, "wave2") + dot(80, 50, 9, "ok"),
   "rolling-number": box(52, 12, 56, 76, "s", 8) + text(80, 30, "1", "f", 22) + text(80, 58, "2", "k", 24) + text(80, 84, "3", "f", 22),

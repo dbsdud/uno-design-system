@@ -83,6 +83,7 @@ export const demos: Record<string, ComponentType> = {
   scale: motion.Scale,
   slide: motion.Slide,
   "list-reorder": motion.ListReorder,
+  morph: motion.Morph,
   "press-feedback": motion.PressFeedback,
   "rolling-number": motion.RollingNumber,
   shake: motion.Shake,

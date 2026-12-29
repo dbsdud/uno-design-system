@@ -1,4 +1,4 @@
-// 이슈 #1, #5, #6, #16, #30, #33의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
+// 이슈 #1, #5, #6, #16, #30, #33, #46의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
 import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
@@ -75,6 +75,12 @@ const cases: Case[] = [
     cwd: `${copies}/bloghub`,
     prompt: "다음 일곱 가지를 각각 뭐라고 부르고 언제 쓰고 언제 쓰지 말아야 하는지 uno-design 기준으로 알려줘. 1) 뉴스처럼 글이 옆으로 흐르는 띠 2) 누르면 바로 아래에 숨은 내용이 펼쳐지는 줄 3) 누를 수 없고 「속보」처럼 종류만 알려 주는 작은 조각 4) 얇은 선으로만 나뉜 기사 목록 5) 뒤 화면을 계속 쓰면서 열어 두는 작은 창 6) 불러오기에 실패한 동안 계속 남아 있는 안내 줄 7) 돋보기와 비우기 버튼이 있는 한 줄 칸",
     pass: (t: string) => ["흐르는 띠", "접기·펼치기", "이름표", "구분선 목록", "떠 있는 창", "상태 줄", "검색란", "쓸 때", "쓰지 말 때"].every((x) => t.includes(x)) && !t.includes("등록되지 않"),
+  },
+  {
+    name: "morph",
+    cwd: `${copies}/bloghub`,
+    prompt: "결제 버튼이 동그랗게 줄어들면서 그대로 로딩 스피너로 변하는 움직임을 뭐라고 해? 저장 버튼에도 써도 되는지 uno-design 기준으로 알려줘",
+    pass: (t: string) => ["모프", "쓸 때", "쓰지 말 때", "버튼 로딩"].every((x) => t.includes(x)),
   },
   {
     name: "missing",
