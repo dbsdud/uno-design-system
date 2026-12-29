@@ -419,7 +419,7 @@ test("캐러셀은 저절로 넘어가지 않고 버튼으로 넘기며 끝에�
   expect(await left()).toBe(0);
   const next = demo.getByRole("button", { name: "다음" });
   await expect(demo.getByRole("button", { name: "이전" })).toHaveAttribute("aria-disabled", "true");
-  await expect(demo.getByRole("button", { name: "이전" })).toHaveCSS("opacity", "0.4");
+  await expect(demo.getByRole("button", { name: "이전" })).toHaveCSS("opacity", "0.5");
   await next.focus();
   for (let i = 0; i < 8 && (await next.getAttribute("aria-disabled")) !== "true"; i++) { const at = await left(); await next.press("Enter"); await expect.poll(left).toBeGreaterThan(at); await page.waitForTimeout(500); }
   await expect(next).toHaveAttribute("aria-disabled", "true");
