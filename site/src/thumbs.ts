@@ -45,8 +45,13 @@ export const thumbs: Record<string, string> = {
   "date-picker": box(34, 8, 92, 84, "s", 8) + bar(64, 17, 32, "k") + dot(80, 60, 8, "p") + each([34, 47, 60, 73], (y) => each([48, 64, 80, 96, 112], (x) => (x === 80 && y === 60 ? dot(x, y, 2, "w") : dot(x, y, 2.500, "m")))),
   "date-range-picker": box(34, 8, 92, 84, "s", 8) + bar(64, 17, 32, "k") + box(56, 52, 48, 16, "q", 8) + dot(64, 60, 8, "p") + dot(96, 60, 8, "p") + each([34, 47, 73], (y) => each([48, 64, 80, 96, 112], (x) => dot(x, y, 2.500, "m"))) + dot(48, 60, 2.500, "m") + dot(112, 60, 2.500, "m") + dot(80, 60, 2.500, "p") + dot(64, 60, 2, "w") + dot(96, 60, 2, "w"),
   "search-field": box(24, 34, 112, 32, "sb", 8) + line("M43 55a7 7 0 1 0 0-14 7 7 0 0 0 0 14M48 53l5 5", "lm") + bar(62, 47, 38, "k") + line("M119 46l8 8M127 46l-8 8", "lm"),
+  combobox: box(28, 14, 104, 26, "sb") + bar(38, 24, 24, "k") + line("M66 21v12", "lb") + box(28, 46, 104, 42, "s", 6) + box(32, 50, 96, 15, "q", 4) + bar(40, 54.500, 36, "p") + bar(40, 73, 46),
+  textarea: bar(28, 14, 28) + box(28, 27, 104, 58, "sb") + bar(38, 38, 82, "k") + bar(38, 50, 72, "k") + bar(38, 62, 30, "k") + line("M118 80l9-9M124 80l3-3", "lm"),
+  "file-upload": box(28, 16, 104, 68, "dash", 9) + line("M80 58V34M70 43l10-10 10 10", "lb") + bar(58, 67, 44),
+  "social-login": each([0, 1, 2], (i) => box(30, 14 + i * 26, 100, 20, "s", 5) + dot(43, 24 + i * 26, 5, (["p", "a", "k"] as const)[i]) + bar(56, 21 + i * 26, 52)),
 
   // 반응 버튼
+  "copy-button": box(20, 34, 120, 32, "s", 8) + bar(32, 47, 58) + icon("M9 9h11v11H9ZM5 15H4V4h11v1", 106, 38, 1, "l"),
   bookmark: icon(RIBBON, 20, 26, 2, "lm") + arrow(70, 50, 18, 0) + icon(RIBBON, 92, 26, 2, "k"),
   "double-tap-like": box(36, 12, 88, 76, "q", 8) + icon(HEART, 53, 21, 2.250, "d"),
   "like-button": icon(HEART, 18, 26, 2, "lm") + arrow(70, 50, 18, 0) + icon(HEART, 94, 26, 2, "d"),
@@ -73,6 +78,16 @@ export const thumbs: Record<string, string> = {
   "page-indicator": box(40, 14, 80, 52, "q", 8) + each([0, 1, 2, 3], (i) => (i === 1 ? bar(68, 76, 16, "p") : dot(i ? 72 + i * 10 : 61, 79, 3, "m"))),
   "pull-to-refresh": phone(ring(80, 26, 8, 0.7) + line("M50 42H110", "hair") + rows([52, 64, 76])) + arrow(126, 20, 0, 30),
   tabs: line("M24 62H136", "hair") + text(46, 50, "홈") + text(80, 50, "찜", "u") + text(114, 50, "마이", "u") + bar(32, 59.500, 28, "p", 3),
+  avatar: dot(48, 50, 21, "q") + dot(48, 44, 7, "b") + line("M36 62a13 13 0 0 1 24 0", "lb") + dot(112, 50, 21, "m") + text(112, 57, "김", "k", 18),
+  link: bar(26, 32, 60) + text(112, 40, "색상표", "b", 14) + line("M92 45h40", "lb") + bar(26, 58, 106) + bar(26, 72, 70),
+  pagination: line("M22 50l-5 5 5 5M138 50l5 5-5 5") + each([1, 2, 3, 4], (n) => (n === 2 ? box(57, 42, 24, 26, "q", 6) : "") + text(43 + (n - 1) * 26, 60, `${n}`, n === 2 ? "b" : "u", 14)) + each([20, 31], (y, i) => bar(34, y - 6, 92 - i * 20)),
+  sidebar: page(line("M62 12V88", "hair") + box(29, 32, 28, 13, "q", 4) + each([22, 36, 52, 66], (y, i) => bar(33, y, 20, i === 1 ? "p" : "m", 5)) + bar(72, 24, 34, "k") + rows([40, 52, 64], 72, 54)),
+
+  // 표·차트
+  table: box(24, 14, 112, 72) + line("M24 32H136M24 50H136M24 68H136", "hair") + each([0, 1, 2, 3], (i) => bar(32, 20 + i * 18, i ? 34 : 18, i ? "k" : "m") + bar(88 - (i % 2) * 6, 20 + i * 18, 12 + (i % 2) * 6) + bar(116 - (i % 3) * 4, 20 + i * 18, 12 + (i % 3) * 4)),
+  "line-chart": line("M24 84H136M24 60H136M24 36H136", "hair") + line("M26 70 48 62 70 66 92 46 112 50 132 24", "lb") + dot(132, 24, 5, "b"),
+  "bar-chart": line("M30 12V88", "hair") + each([92, 64, 40, 24], (w, i) => box(30, 16 + i * 18, w, 12, "b", 2)),
+  "radar-chart": each([14, 27, 40], (r) => line(`M${each([0, 1, 2, 3, 4, 5], (i) => `${i ? "L" : ""}${(80 + Math.sin((i * Math.PI) / 3) * r).toFixed(1)} ${(50 - Math.cos((i * Math.PI) / 3) * r).toFixed(1)}`)}Z`, "hair")) + line("M80 18 104 36 98 60 80 84 56 64 62 40Z", "lb"),
 
   // 상태 표시
   dot: icon(BELL, 54, 22, 2.200, "lm") + dot(97, 33, 6, "d"),

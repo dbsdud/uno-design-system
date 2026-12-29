@@ -17,6 +17,11 @@
 | 뒤 화면을 계속 쓰면서 함께 봄 | [떠 있는 창](../dictionary/floating-panel.md) | 뒤를 막는 모달 |
 | 일부만 궁금해할 내용 | [접기·펼치기](../dictionary/disclosure.md) | 모두 펼쳐 길어진 화면 |
 | 같은 모양의 항목을 훑어봄 | [구분선 목록](../dictionary/list.md) | 줄마다 카드 |
+| 여러 값을 세로로 견줌 | [표](../dictionary/table.md) | 좁은 화면에서 줄마다 카드로 바꾸기 |
+| 시간에 따른 변화 | [꺾은선 차트](../dictionary/line-chart.md) | 양쪽에 눈금이 둘인 차트 |
+| 항목끼리 크기 견주기 | [막대 차트](../dictionary/bar-chart.md) | 0에서 시작하지 않는 막대, 레이더 차트 |
+| 점수 5~8개의 전체 모양 | [레이더 차트](../dictionary/radar-chart.md) | 단위가 다른 값을 한데 겹치기 |
+| 본 자리로 돌아와야 하는 긴 목록 | [페이지네이션](../dictionary/pagination.md) | 무한 스크롤 |
 | 입력 항목이 5개 이상 | 별도 페이지 | 모달, 바텀 시트 |
 
 ### C1. 물어보기 전에 되돌릴 수 있게 만든다
@@ -30,7 +35,7 @@
 ### C3. 하나를 고를 때는 답의 수로 고른다
 - 켜고 끄기: 즉시 적용이면 [스위치](../dictionary/switch.md), 제출할 때 적용이면 [체크박스](../dictionary/checkbox.md)
 - 2~5개: 비교해서 답하면 [라디오](../dictionary/radio.md), 보기 방식이면 [세그먼트](../dictionary/segmented-control.md)
-- 6개 이상: [선택 목록](../dictionary/select.md). 수십 개면 검색을 더한다
+- 6개 이상: [선택 목록](../dictionary/select.md). 수십 개면 [검색되는 선택 목록](../dictionary/combobox.md)
 
 ### C4. 한 영역의 주요 버튼은 하나다
 대표색으로 채운 버튼은 영역마다 하나만 둔다. 둘이면 무엇을 눌러야 할지 다시 생각하게 된다.
@@ -56,6 +61,7 @@
 - 작은 표시(체크박스, 라디오, 스위치): `--uno-brand`로 채운다
 - 글자가 든 조각(칩, 세그먼트): 글자를 `--uno-brand-text`로 칠한다. 칩처럼 떨어져 있으면 바탕을 `--uno-selected`로, 테두리를 `--uno-brand-text`로 함께 바꾼다
 - 지금 있는 곳(탭, 메뉴): 본문 글자색과 대표색 밑줄
+- 세로 메뉴와 쪽 번호: 바탕을 `--uno-selected`로, 글자를 `--uno-brand-text`로 바꾼다
 - 달력의 날: `--uno-brand`로 채운다. 오늘의 테두리, 기간 사이의 옅은 바탕과 구분해야 하기 때문이다
 
 ### C11. 동작은 브라우저에 맡기고 모양은 직접 정한다

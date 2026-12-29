@@ -1,0 +1,49 @@
+/* 표와 차트. 값을 그리는 색은 --uno-brand-text다. --uno-brand는 어두운 화면에서 바탕과의 대비가 3:1보다 낮다 */
+.wide { max-width: 40rem; margin: 0 auto; overflow-x: auto; }
+.wide .table { min-width: 28rem; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--uno-size-sm); }
+.table caption { padding-bottom: var(--uno-space-2); font-size: var(--uno-size-md); font-weight: 600; text-align: left; }
+.table :is(th, td) { height: var(--uno-touch); padding: 0 var(--uno-space-3); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table th { font-weight: 600; }
+.table thead th { color: var(--uno-text-muted); }
+.table :is(th, td):first-child { position: sticky; left: 0; padding-left: 0; background: var(--uno-surface); text-align: left; }
+.table tbody tr { border-top: 1px solid var(--uno-line); }
+@media (hover: hover) { .wide .table tbody tr:hover > * { background: color-mix(in oklab, var(--uno-text) 4%, var(--uno-surface)); } }
+.table button { display: inline-flex; align-items: center; min-height: var(--uno-touch); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.table button svg { width: 16px; height: 16px; margin-right: 2px; opacity: 0; }
+.table [aria-sort] button { color: var(--uno-text); }
+.table [aria-sort] button svg { opacity: 1; }
+.table [data-up] svg { transform: rotate(180deg); }
+
+.chart { max-width: 28rem; margin: 0 auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 0 var(--uno-space-4); margin: var(--uno-space-1) 0 var(--uno-space-4); color: var(--uno-text-muted); font-size: var(--uno-size-sm); }
+.legend b { color: var(--uno-text); font-variant-numeric: tabular-nums; }
+.legend i { display: inline-block; width: 16px; margin-right: 6px; border-top: 2px solid var(--uno-brand-text); vertical-align: 0.3em; }
+.legend i[data-dash] { border-top: 2px dashed var(--uno-text-muted); }
+.plot { position: relative; height: 180px; margin: 0 var(--uno-space-2) 0 var(--uno-space-8); touch-action: pan-y; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plot polyline { fill: none; stroke: var(--uno-brand-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.plot polyline[data-dash] { stroke: var(--uno-text-muted); stroke-dasharray: 5 5; }
+.grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--uno-line); color: var(--uno-text-muted); font-size: var(--uno-size-xs); line-height: 0; text-indent: calc(-1 * var(--uno-space-8)); }
+.cross { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--uno-control-line); }
+.point { position: absolute; width: 10px; height: 10px; margin: 0 0 -7px -7px; border: 2px solid var(--uno-surface); border-radius: 50%; background: var(--uno-brand-text); }
+.days { display: flex; justify-content: space-between; margin: var(--uno-space-2) var(--uno-space-2) 0 var(--uno-space-8); color: var(--uno-text-muted); font-size: var(--uno-size-xs); }
+.days span { width: 0; display: flex; justify-content: center; }
+.values { margin-top: var(--uno-space-3); }
+.values summary { display: flex; align-items: center; gap: var(--uno-space-1); width: fit-content; min-height: var(--uno-touch); color: var(--uno-text-muted); font-size: var(--uno-size-sm); list-style: none; cursor: pointer; }
+.values summary::-webkit-details-marker { display: none; }
+.values summary svg { width: 16px; height: 16px; transition: transform var(--uno-time-small) var(--uno-ease-in-out); }
+.values[open] summary svg { transform: rotate(180deg); }
+
+.bars { display: grid; gap: var(--uno-space-3); margin: var(--uno-space-4) 0 0; padding: 0; list-style: none; font-size: var(--uno-size-sm); }
+.bars li { display: grid; grid-template-columns: 5rem 1fr; align-items: center; }
+.track { display: flex; align-items: center; gap: var(--uno-space-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.track i { flex: none; width: calc((100% - 4rem) * var(--share)); height: 20px; border-radius: 0 4px 4px 0; background: var(--uno-brand-text); }
+
+.radar { display: block; width: 100%; max-width: 24rem; margin: 0 auto; }
+.radar polygon { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.radar line, .radar [data-line] { stroke: var(--uno-line); stroke-width: 1; }
+.radar [data-dash] { stroke: var(--uno-text-muted); stroke-dasharray: 5 5; }
+.radar [data-mine] { fill: color-mix(in oklab, var(--uno-brand-text) 12%, transparent); stroke: var(--uno-brand-text); }
+.radar text { fill: var(--uno-text-muted); font-size: 13px; }
+.radar tspan { fill: var(--uno-text); font-weight: 700; }

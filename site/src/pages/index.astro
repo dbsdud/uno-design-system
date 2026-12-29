@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import { thumbs } from "../thumbs";
 const entries = await getCollection("dictionary");
-const order = ["입력·선택", "반응 버튼", "띄우는 창·알림", "배치·이동", "상태 표시", "기다림·진행", "움직임"];
+const order = ["입력·선택", "반응 버튼", "띄우는 창·알림", "배치·이동", "표·차트", "상태 표시", "기다림·진행", "움직임"];
 const groups = order.map((name) => ({ name, items: entries.filter((e) => e.data.group === name).sort((a, b) => a.data.name.localeCompare(b.data.name, "ko")) }));
 if (groups.flatMap((g) => g.items).length !== entries.length) throw new Error("목록에 없는 분류가 있음");
 const ids = entries.map((e) => e.id);
