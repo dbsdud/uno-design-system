@@ -29,7 +29,7 @@ Svelte 5, Tailwind v4, shadcn-svelte를 쓴다. 기존 부품의 코드는 뼈�
 | `--card`, `--popover` | `--uno-surface` |
 | `--primary` | `--uno-brand` |
 | `--primary-foreground` | `--uno-on-brand` |
-| `--secondary`, `--muted`, `--accent` | `color-mix(in oklch, var(--uno-line) 40%, var(--uno-surface))` |
+| `--secondary`, `--muted`, `--accent` | `color-mix(in oklab, var(--uno-line) 40%, var(--uno-surface))` |
 | `--muted-foreground` | `--uno-text-muted` |
 | `--destructive` | `--uno-danger` |
 | `--border` | `--uno-line` |
@@ -53,4 +53,4 @@ Svelte 5, Tailwind v4, shadcn-svelte를 쓴다. 기존 부품의 코드는 뼈�
 
 ## 승인된 예외
 
-없음
+- 밝은 화면의 바탕은 흰색이다. 기준대로 하면 화면 전체에 연한 초록이 깔려 눈에 띄고, 흰 바탕에서 초록 버튼이 더 잘 보인다. `src/app.css`에서 `--uno-bg`의 밝은 값만 `oklch(1 0 0)`으로 바꾼다 (2026-12-29)
