@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Button } from "../../../components/button";
 import { rubberband } from "../../../components/drag";
 import s from "./demos.module.css";
+import { Icon } from "./util";
 
 const TOTAL = 30;
 export function InfiniteScroll() {
@@ -124,3 +125,22 @@ export function ScrollProgress() {
     </div>
   );
 }
+
+const questions = [["배송은 얼마나 걸려요?", "오후 2시 전에 주문하면 다음 날 도착해요. 섬 지역은 이틀 더 걸려요."], ["주문을 바꿀 수 있어요?", "상품을 준비하기 전까지 주문 내역에서 바꿀 수 있어요."], ["영수증은 어디에서 받아요?", "주문 내역의 「영수증」을 누르면 파일로 받을 수 있어요."]];
+export const Disclosure = () => (
+  <div className={s.folds}>
+    {questions.map(([title, body]) => (
+      <details key={title}>
+        <summary>{title}<Icon name="down" /></summary>
+        <p>{body}</p>
+      </details>
+    ))}
+  </div>
+);
+
+const entries = [["card", "사진과 제목을 한 덩어리로 묶을 때는 카드", "배치·이동"], ["tabs", "같은 자리에서 내용을 바꿔 볼 때는 탭", "배치·이동"], ["empty-state", "보여 줄 항목이 없을 때는 빈 화면", "배치·이동"]];
+export const List = () => (
+  <ul className={s.links}>
+    {entries.map(([id, title, group]) => <li key={id}><a href={`/dictionary/${id}/`}>{title}<small>{group}</small></a></li>)}
+  </ul>
+);

@@ -81,3 +81,71 @@ test("툴팁은 초점으로도 뜨고 Esc로 닫힌다", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
 });
+
+test("흐르는 띠는 초당 60px로 흐르고 마우스, 초점, 버튼으로 멈춘다", async ({ page }) => {
+  await page.goto("/dictionary/ticker/");
+  const strip = page.getByRole("region", { name: "소식" });
+  const track = strip.locator("> div");
+  const state = () => track.evaluate((el) => getComputedStyle(el).animationPlayState);
+  await expect.poll(() => track.evaluate((el) => Math.round(el.scrollWidth / 2 / (el.getAnimations()[0]!.effect!.getComputedTiming().duration as number / 1000)))).toBe(60);
+  await expect(strip.getByRole("link")).toHaveCount(4); // 이어 보이게 복제한 것은 세지 않는다
+  expect(await state()).toBe("running");
+  await strip.hover();
+  expect(await state()).toBe("paused");
+  await page.mouse.move(0, 0);
+  await strip.getByRole("link").first().focus();
+  expect(await state()).toBe("paused");
+  await page.getByRole("button", { name: "소식 멈추기" }).click();
+  await page.mouse.move(0, 0);
+  expect(await state()).toBe("paused");
+  await page.getByRole("button", { name: "소식 흐르게 하기" }).click();
+  await page.mouse.move(0, 0);
+  expect(await state()).toBe("running");
+});
+
+test("흐르는 띠는 움직임 줄이기에서 멈춘 채 가로로 밀어 본다", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 360, height: 700 } })).newPage();
+  await page.goto("/dictionary/ticker/");
+  const strip = page.getByRole("region", { name: "소식" });
+  expect(await strip.evaluate((el) => { el.scrollLeft = 100; return [el.scrollLeft, el.getAnimations({ subtree: true }).length]; })).toEqual([100, 0]);
+  await expect(page.getByRole("button", { name: "소식 멈추기" })).toBeHidden();
+  await page.context().close();
+});
+
+test("떠 있는 창은 뒤 화면을 써도 남고, 닫으면 연 버튼으로 초점이 돌아온다", async ({ page }) => {
+  await page.goto("/dictionary/floating-panel/");
+  const opener = page.getByRole("button", { name: "방송 보기" });
+  const panel = page.getByRole("dialog", { name: "생방송" });
+  const ways = [() => page.keyboard.press("Escape"), () => panel.getByRole("button", { name: "닫기" }).click()];
+  for (const close of ways) {
+    await opener.click();
+    await expect(panel).toBeFocused();
+    await page.getByRole("heading", { level: 1 }).click();
+    await expect(panel).toBeVisible();
+    await panel.focus();
+    await close();
+    await expect(panel).toBeHidden();
+    await expect(opener).toBeFocused();
+  }
+  await page.setViewportSize({ width: 360, height: 700 });
+  await opener.click();
+  await expect(page.locator("dialog[open]")).toBeVisible(); // 휴대폰에서는 바텀 시트다
+});
+
+test("상태 줄은 실패가 풀릴 때까지 남고, 풀리면 초점을 잃지 않는다", async ({ page }) => {
+  await page.goto("/dictionary/banner/");
+  await expect(page.getByRole("status")).toContainText("불러오지 못했어요");
+  await page.getByRole("button", { name: "다시 시도" }).click();
+  await expect(page.getByRole("button", { name: "다시 시도" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "최근 소식" })).toBeFocused();
+});
+
+test("검색란을 비우면 초점이 칸에 남는다", async ({ page }) => {
+  await page.goto("/dictionary/search-field/");
+  const box = page.getByRole("searchbox", { name: "과일 검색" });
+  await box.fill("사과");
+  await expect(page.getByRole("status")).toHaveText("1개");
+  await page.getByRole("button", { name: "검색어 비우기" }).click();
+  await expect(box).toHaveValue("");
+  await expect(box).toBeFocused();
+});

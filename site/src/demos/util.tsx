@@ -46,6 +46,11 @@ const icons = {
   copy: "M9 9h11v11H9ZM5 15H4V4h11v1",
   trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
   close: "M6 6l12 12M18 6 6 18",
+  search: "M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 20 20",
+  alert: "M12 8v5M12 16.500v.01M12 3.500 2.500 20h19Z",
+  down: "M6 9.500l6 6 6-6",
+  pause: "M9 6v12M15 6v12",
+  play: "M8 5.500v13l10-6.500Z",
   check: "M5 12.500l4.500 4.500L19 7.500",
 };
 export type IconName = keyof typeof icons;
