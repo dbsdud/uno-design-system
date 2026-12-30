@@ -5,7 +5,7 @@
 ## 설치
 
 ```bash
-git clone https://github.com/dbsdud/uno-design-system ~/.claude/skills/uno-design
+git clone https://github.com/hwang-uno/uno-design-system ~/.claude/skills/uno-design
 ```
 
 이미 다른 곳에 받아 두었다면 심볼릭 링크로 잇는다.

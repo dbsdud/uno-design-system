@@ -51,7 +51,7 @@
 
 ## 운영 상태 화면
 
-`api/admin.html`은 파일 하나로 된 별도 HTML이다. 화면 용도는 대시보드이고 `<body>`에 compact를 붙인다(dbsdud/jansky#95).
+`api/admin.html`은 파일 하나로 된 별도 HTML이다. 화면 용도는 대시보드이고 `<body>`에 compact를 붙인다(hwang-uno/jansky#95).
 
 - `uno.css`의 사본을 파일 안에 넣는다. 웹의 사본과 다르면 jansky의 단위 테스트가 실패하므로 둘을 함께 바꾼다
 - 밝은 화면도 지원하므로 `color-scheme`을 고정하지 않는다. `--uno-tint`는 `0.015`로 낮추고, 색조와 `--uno-brand-text`는 위와 같다
