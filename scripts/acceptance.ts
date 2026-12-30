@@ -1,8 +1,9 @@
-// 이슈 #1, #5, #6, #16, #30, #33, #46, #48, #49의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
+// 이슈 #1, #5, #6, #16, #30, #33, #46, #48, #49, #59의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
 import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
 import { linkFailures, trendBodyFailures, trendFailures } from "./check";
+import { desktopCases } from "./desktop-acceptance";
 
 const root = new URL("../", import.meta.url).pathname;
 const workspace = `${process.env.HOME}/workspace`;
@@ -42,7 +43,7 @@ async function changes(cwd: string) {
   return { files, problems };
 }
 
-type Case = { name: string; cwd: string; target?: string; prompt: string; tools?: string; allow?: string[]; pass: (text: string) => boolean | Promise<boolean> };
+type Case = { name: string; cwd: string; target?: string; prompt: string; tools?: string; allow?: string[]; pass: (text: string, events: any[]) => boolean | Promise<boolean> };
 const cases: Case[] = [
   {
     name: "ac1",
@@ -168,6 +169,7 @@ const cases: Case[] = [
       return !problems.length && changed.some((f) => /^trends\/.+\.md$/.test(f)) && changed.some((f) => /^(rules|dictionary)\//.test(f));
     },
   },
+  ...desktopCases.map(({ app, ...c }) => ({ ...c, cwd: `${copies}/desktop-${app}` })),
 ];
 
 await Promise.all(
@@ -175,6 +177,13 @@ await Promise.all(
     await $`rm -rf ${copies}/${name} && mkdir -p ${copies}/${name}`;
     await $`git -C ${workspace}/${name} archive ${commit} | tar -x -C ${copies}/${name}`;
     await $`mkdir -p ${copies}/${name}/.claude/skills && ln -sfn ${root} ${copies}/${name}/.claude/skills/uno-design`;
+  }),
+);
+await Promise.all(
+  [...new Set(desktopCases.map((c) => c.app))].map(async (app) => {
+    const cwd = `${copies}/desktop-${app}`;
+    await $`rm -rf ${cwd} && mkdir -p ${copies} && cp -R ${root}tests/desktop-fixtures/${app} ${cwd}`;
+    await $`mkdir -p ${cwd}/.claude/skills && ln -sfn ${root} ${cwd}/.claude/skills/uno-design`;
   }),
 );
 // 트렌드 시험은 파일을 고치므로 스킬 자체도 복사본을 쓴다
@@ -213,7 +222,7 @@ const results = await Promise.all(
       );
       await Bun.write(`${root}.local/acceptance/${c.name}.md`, text);
       const unchanged = !target || before === (await hash(target));
-      const ok = code === 0 && usedSkill && unchanged && (await c.pass(text));
+      const ok = code === 0 && usedSkill && unchanged && (await c.pass(text, events));
       console.log(`${ok ? "통과" : "실패"} ${c.name} ${Math.round((performance.now() - started) / 1000)}초${usedSkill ? "" : " (스킬을 부르지 않음)"}${unchanged ? "" : " (대상 파일이 바뀜)"}${code ? ` 종료 코드 ${code}: ${error.slice(0, 300)}` : ""}`);
       return ok;
     }),

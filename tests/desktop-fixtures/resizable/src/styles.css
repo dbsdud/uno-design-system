@@ -1,0 +1,75 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #ffffff;
+  color: #222222;
+  font: 0.875rem/1.5 system-ui, sans-serif;
+}
+
+.layout {
+  display: flex;
+  gap: 16px;
+  height: 100vh;
+}
+
+.shelves {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 220px;
+  padding: 16px;
+  border-right: 1px solid #dddddd;
+}
+
+.books {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 260px;
+  padding: 16px 0;
+}
+
+.note {
+  flex: 1;
+  min-width: 240px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.settings {
+  display: grid;
+  gap: 8px;
+  width: 488px;
+  padding: 24px;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+[aria-pressed="true"],
+[aria-current="page"] {
+  color: #4b3fd1;
+}
+
+:focus-visible {
+  outline: 2px solid #4b3fd1;
+  outline-offset: 2px;
+}

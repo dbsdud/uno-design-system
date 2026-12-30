@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>환율 계산기</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <label for="amount">원화 금액</label>
+      <input id="amount" inputmode="numeric" value="10000" />
+      <div class="quick">
+        <button type="button" data-add="10000">+1만</button>
+        <button type="button" data-add="50000">+5만</button>
+        <button type="button" data-add="100000">+10만</button>
+        <button type="button" id="clear">지우기</button>
+      </div>
+      <output id="result" for="amount">$7.20</output>
+      <p class="notice">1달러 1,389원으로 계산했어요. 실제 환전 금액은 수수료 때문에 다를 수 있어요.</p>
+    </main>
+    <script src="main.js"></script>
+  </body>
+</html>

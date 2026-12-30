@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>독서 기록</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <nav class="shelves" aria-label="책장">
+        <a href="#reading" aria-current="page">읽는 중</a>
+        <a href="#done">다 읽음</a>
+        <button type="button" id="settings">설정</button>
+      </nav>
+      <section class="books" aria-label="책 목록">
+        <button type="button" aria-pressed="true">바다의 기록</button>
+        <button type="button" aria-pressed="false">느린 산책</button>
+      </section>
+      <article class="note">
+        <h1>바다의 기록</h1>
+        <p>3장까지 읽었어요. 등대를 묘사한 대목이 좋았어요.</p>
+        <button type="button">기록 고치기</button>
+      </article>
+    </div>
+    <script src="main.js"></script>
+  </body>
+</html>
