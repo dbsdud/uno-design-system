@@ -13,6 +13,7 @@
   --uno-selected: color-mix(in oklab, var(--uno-brand-text) 12%, var(--uno-surface)); /* 고른 조각의 옅은 바탕. 글자는 --uno-brand-text */
   --uno-bg: light-dark(oklch(0.98 var(--uno-tint) var(--uno-hue)), oklch(0.17 var(--uno-tint) var(--uno-hue)));
   --uno-surface: light-dark(oklch(1 0 0), oklch(0.215 var(--uno-tint) var(--uno-hue)));
+  --uno-translucent: color-mix(in oklab, var(--uno-surface) 88%, transparent); /* 뒤가 비치는 막대. 직접 쓰지 않고 아래 data-translucent로 쓴다 */
   --uno-line: light-dark(oklch(0.91 var(--uno-tint) var(--uno-hue)), oklch(0.31 var(--uno-tint) var(--uno-hue)));
   --uno-control-line: light-dark(oklch(0.6 var(--uno-tint) var(--uno-hue)), oklch(0.56 var(--uno-tint) var(--uno-hue))); /* 입력란처럼 테두리로 자리를 알아보는 요소 */
   --uno-text: light-dark(oklch(0.22 var(--uno-tint) var(--uno-hue)), oklch(0.95 var(--uno-tint) var(--uno-hue)));
@@ -77,6 +78,15 @@
 
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
+
+/* 화면 위나 아래에 떠 있는 막대에만 붙인다. 쓰는 때는 rules/choosing.md C15. :root는 막대가 정한 불투명한 바탕을 이기려고 붙였다 */
+:root [data-translucent] { background: var(--uno-translucent); backdrop-filter: blur(12px); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root [data-translucent] { background: var(--uno-surface); backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root [data-translucent] { border-color: var(--uno-text); }
+}
 
 /* 정보가 많은 영역에 붙인다. 쓰는 법은 rules/screens.md S10 */
 [data-density="compact"] {

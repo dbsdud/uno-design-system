@@ -3,7 +3,7 @@
 취향이 아니라 사용에 지장을 주는 문제다. 점검에서 가장 먼저 보고한다.
 
 ### B1. 글자 대비는 4.5:1 이상
-`--uno-*` 색의 정해진 짝을 쓰면 지켜진다. 반투명 바탕 위의 글자는 뒤에 가장 불리한 색이 왔을 때로 계산한다.
+`--uno-*` 색의 정해진 짝을 쓰면 지켜진다. 반투명 바탕 위의 글자는 뒤에 가장 불리한 색이 왔을 때로 계산한다. 떠 있는 막대의 정해진 농도는 [C15](choosing.md)에 있다.
 
 상태색(`--uno-danger` 등)으로 채운 배지나 버튼의 글자는 `--uno-bg`로 쓴다. 어두운 화면의 상태색은 밝아서 흰 글자가 읽히지 않는다. 입력란, 체크박스처럼 테두리로 자리를 알아보는 요소는 3:1 이상이어야 하므로 `--uno-line`이 아니라 `--uno-control-line`을 쓴다.
 
@@ -29,4 +29,4 @@ Tab으로 닿고 Enter나 Space로 실행하고 Esc로 닫는다. 초점은 `:fo
 새로 뜬 결과는 `role="status"`로 알린다. [글이 흐르는 띠](../dictionary/ticker.md)나 저절로 넘어가는 화면처럼 읽을 내용이 5초 넘게 움직이면 멈추는 방법을 둔다. 진행 중을 알리는 작은 표시는 [M13](motion.md)을 따른다.
 
 ### B9. 투명도 줄이기와 대비 높이기 설정을 지킨다
-반투명 바탕을 쓰면 `prefers-reduced-transparency: reduce`에서 불투명한 `--uno-surface`로 바꾸고 `backdrop-filter`를 뺀다. `prefers-contrast: more`에서는 바탕을 불투명하게 하고 경계선을 `--uno-text`로 진하게 한다. 지원하지 않는 브라우저가 있으므로 기본 모습도 B1을 지켜야 한다.
+반투명 바탕을 쓰면 `prefers-reduced-transparency: reduce`에서 불투명한 `--uno-surface`로 바꾸고 `backdrop-filter`를 뺀다. `prefers-contrast: more`에서는 바탕을 불투명하게 하고 경계선을 `--uno-text`로 진하게 한다. 떠 있는 막대에 `data-translucent`를 붙이면([C15](choosing.md)) `uno.css`가 이 전환을 맡는다. 지원하지 않는 브라우저가 있으므로 기본 모습도 B1을 지켜야 한다.

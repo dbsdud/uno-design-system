@@ -13,6 +13,8 @@ const PAIRS: [foreground: string, background: string, min: number][] = [
   ["--uno-on-accent", "--uno-accent", 4.5],
   ["--uno-brand-text", "--uno-selected", 4.5],
 ];
+/** 뒤가 비치는 막대에 쓸 수 있는 글자색 (rules/choosing.md C15) */
+const ON_TRANSLUCENT = ["--uno-text", "--uno-text-muted", "--uno-brand-text"];
 const OVERRIDABLE = ["--uno-hue", "--uno-tint", "--uno-brand", "--uno-on-brand", "--uno-brand-text"];
 const RESIZABLE = ["--uno-control-height", "--uno-control-size", "--uno-control-pad"]; // compact와 터치 화면에서 다시 정한다
 
@@ -44,23 +46,39 @@ function lab(vars: Record<string, string>, name: string, mode: Mode): Lab {
   return [L, C * Math.cos((H * Math.PI) / 180), C * Math.sin((H * Math.PI) / 180)];
 }
 
-/** OKLab → 선형 sRGB → 상대 휘도 (https://bottosson.github.io/posts/oklab/) */
-function luminance(vars: Record<string, string>, name: string, mode: Mode): number {
+type Rgb = [r: number, g: number, b: number];
+
+/** OKLab → 선형 sRGB (https://bottosson.github.io/posts/oklab/) */
+function linearRgb(vars: Record<string, string>, name: string, mode: Mode): Rgb {
   const [L, a, b] = lab(vars, name, mode);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
-  return (
-    0.2126 * clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s) +
-    0.7152 * clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s) +
-    0.0722 * clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
-  );
+  return [
+    clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  ];
 }
 
+const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const contrast = (x: number, y: number) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+
 function ratio(vars: Record<string, string>, foreground: string, background: string, mode: Mode): number {
-  const [x, y] = [luminance(vars, foreground, mode), luminance(vars, background, mode)];
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  return contrast(luminance(linearRgb(vars, foreground, mode)), luminance(linearRgb(vars, background, mode)));
+}
+
+/** 반투명 바탕 뒤에 검정과 흰색 중 불리한 쪽이 왔을 때의 대비. 브라우저처럼 감마가 적용된 sRGB 값으로 겹친다 */
+function translucentRatio(vars: Record<string, string>, foreground: string, mode: Mode): number {
+  const [, surface, percent] = (vars["--uno-translucent"] ?? "").match(/^color-mix\(in oklab, var\((--uno-[\w-]+)\) (\d+)%, transparent\)$/) ?? [];
+  if (!surface) throw new Error(`--uno-translucent: 해석할 수 없는 색 '${vars["--uno-translucent"]}'`);
+  const share = Number(percent) / 100;
+  const encode = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
+  const decode = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+  const text = luminance(linearRgb(vars, foreground, mode));
+  const front = linearRgb(vars, surface, mode);
+  return Math.min(...[0, 1].map((behind) => contrast(text, luminance(front.map((x) => decode(encode(x) * share + behind * (1 - share))) as Rgb))));
 }
 
 /** 색상표에 보여 줄 글자 대비. 놓일 수 있는 바탕 중 가장 낮은 값을 고르고, 기준을 넘긴 것처럼 보이지 않게 버림한다 */
@@ -75,10 +93,10 @@ export function textContrast(css: string, name: string): Record<Mode, string> | 
 export function contrastFailures(css: string, overrideCss = ""): string[] {
   const vars = { ...declarations(css), ...declarations(overrideCss) };
   return (["light", "dark"] as const).flatMap((mode) =>
-    PAIRS.flatMap(([foreground, background, min]) => {
-      const value = ratio(vars, foreground, background, mode);
-      return value < min ? [`${mode} ${foreground}/${background} ${value.toFixed(2)}`] : [];
-    }),
+    [
+      ...PAIRS.map(([foreground, background, min]) => ({ pair: `${foreground}/${background}`, min, value: ratio(vars, foreground, background, mode) })),
+      ...ON_TRANSLUCENT.map((foreground) => ({ pair: `${foreground}/--uno-translucent`, min: 4.5, value: translucentRatio(vars, foreground, mode) })),
+    ].flatMap(({ pair, min, value }) => (value < min ? [`${mode} ${pair} ${value.toFixed(2)}`] : [])),
   );
 }
 
