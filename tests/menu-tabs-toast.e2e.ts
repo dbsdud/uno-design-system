@@ -44,7 +44,7 @@ test.describe("드롭다운 메뉴", () => {
   for (const side of ["left:4px;top:4px", "right:4px;bottom:4px"]) {
     test(`화면 끝(${side})에서도 잘리지 않는다`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 640 });
-      await trigger(page).evaluate((el, css) => { el.style.cssText = `position:fixed;z-index:9;${css}`; }, side);
+      await trigger(page).evaluate((el, css) => { el.style.cssText = `position:fixed;z-index:11;${css}`; }, side);
       await trigger(page).click();
       const menu = page.getByRole("menu");
       await expect(menu).toBeVisible();
