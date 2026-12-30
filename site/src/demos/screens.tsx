@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "../../../components/button";
 import { Chip } from "../../../components/chip";
+import { hideOnScroll } from "../hide-on-scroll";
 import s from "./demos.module.css";
 import { Icon, type IconName } from "./util";
 
@@ -8,28 +9,46 @@ const Lines = ({ count, name, add = 0 }: { count: number; name: string; add?: nu
   <ul className={s.rows}>{Array.from({ length: count + add }, (_, i) => <li key={count + add - i} data-last={i === count + add - 1 || undefined}>{i < add ? `새 ${name} ${add - i}` : `${i - add + 1}번째 ${name}`}</li>)}</ul>
 );
 
+const trips = ["제주의 바다", "강릉의 아침", "경주의 골목", "여수의 밤", "속초의 시장", "전주의 한옥", "부산의 언덕", "춘천의 호수"];
+/** 막대 뒤로 지나갈 글과 사진 */
+const Feed = () => (
+  <ul className={s.feed}>{trips.map((name, i) => <li key={name}><div className={s.picture} role="img" aria-label={name} style={{ "--turn": `${i * 40}` } as CSSProperties} />{name}에서 보낸 하루를 사진과 글로 남겼어요.</li>)}</ul>
+);
+const Translucent = ({ on, set }: { on: boolean; set: (on: boolean) => void }) => (
+  <label className={s.setting}>반투명<input type="checkbox" role="switch" className={s.switch} checked={on} onChange={(e) => set(e.target.checked)} /></label>
+);
+
 const screens: [string, IconName][] = [["홈", "home"], ["검색", "search"], ["찜", "heart"], ["내 정보", "user"]];
 export function TabBar() {
   const [at, setAt] = useState("홈");
+  const [translucent, setTranslucent] = useState(false);
   return (
-    <div className={s.phone}>
-      <div className={s.screen} tabIndex={0} role="region" aria-label={`${at} 화면`}><strong>{at}</strong><Lines count={12} name="글" /></div>
-      <nav className={s.tabbar} aria-label="주요 화면">
-        {screens.map(([name, icon]) => <a key={name} href={`?screen=${name}`} aria-current={name === at ? "page" : undefined} onClick={(e) => { e.preventDefault(); setAt(name); }}><Icon name={icon} />{name}</a>)}
-      </nav>
+    <div className={s.stack}>
+      <div className={s.phone}>
+        <div className={s.screen} tabIndex={0} role="region" aria-label={`${at} 화면`}><strong>{at}</strong><Feed /></div>
+        <nav className={s.tabbar} aria-label="주요 화면" data-translucent={translucent || undefined}>
+          {screens.map(([name, icon]) => <a key={name} href={`?screen=${name}`} aria-current={name === at ? "page" : undefined} onClick={(e) => { e.preventDefault(); setAt(name); }}><Icon name={icon} />{name}</a>)}
+        </nav>
+      </div>
+      <Translucent on={translucent} set={setTranslucent} />
     </div>
   );
 }
 
 export function StickyHeader() {
-  const [away, setAway] = useState(false);
-  const last = useRef(0);
+  const [translucent, setTranslucent] = useState(false);
+  const screen = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => hideOnScroll(bar.current!, screen.current!), []);
   return (
-    <div className={s.phone}>
-      <div className={s.screen} tabIndex={0} role="region" aria-label="글 목록 화면" onScroll={({ currentTarget: { scrollTop } }) => { if (scrollTop !== last.current) setAway(scrollTop > last.current && scrollTop > 52); last.current = scrollTop; }}>
-        <header data-away={away || undefined}><strong>여행 기록</strong><Button variant="ghost" aria-label="검색"><Icon name="search" /></Button></header>
-        <Lines count={24} name="글" />
+    <div className={s.stack}>
+      <div className={s.phone}>
+        <div ref={screen} className={s.screen} tabIndex={0} role="region" aria-label="글 목록 화면">
+          <header ref={bar} className="sticky" data-translucent={translucent || undefined}><strong>여행 기록</strong><Button variant="ghost" aria-label="검색"><Icon name="search" /></Button></header>
+          <Feed />
+        </div>
       </div>
+      <Translucent on={translucent} set={setTranslucent} />
     </div>
   );
 }

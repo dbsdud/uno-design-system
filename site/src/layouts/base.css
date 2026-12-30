@@ -24,6 +24,11 @@ h1 { margin: 0; font-size: clamp(var(--uno-size-2xl), 5vw, var(--uno-size-3xl));
   .top a { min-height: var(--uno-touch); min-width: var(--uno-touch); }
 }
 
+/* 고정 헤더. 숨기고 보이는 때는 hide-on-scroll.ts가 정한다 */
+.sticky { position: sticky; top: 0; z-index: 10; transition: transform var(--uno-time-small) var(--uno-ease-out); }
+.sticky[data-away]:not(:focus-within) { transform: translateY(-100%); transition-duration: var(--uno-time-small-out); }
+@media (prefers-reduced-motion: reduce) { .sticky { transition: none; } }
+
 /* 공유 요소 전환 시연: 사진만 이어서 움직인다 */
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--shared-time, var(--uno-time-screen)); animation-timing-function: var(--uno-ease-in-out); }
 
