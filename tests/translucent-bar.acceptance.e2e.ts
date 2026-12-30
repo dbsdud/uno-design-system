@@ -10,7 +10,7 @@ async function look(page: Page, bar: Locator) {
     for (const child of el.children) (child as HTMLElement).style.visibility = "hidden"; // 바탕만 찍는다
     return texts;
   });
-  const png = (await page.screenshot({ clip: { x: box.x + 2, y: box.y + 2, width: box.width - 4, height: box.height - 4 } })).toString("base64");
+  const png = (await page.screenshot({ clip: { x: box.x + 16, y: box.y + 2, width: box.width - 32, height: box.height - 4 } })).toString("base64");
   return bar.evaluate(async (el, { png, colors }) => {
     for (const child of el.children) (child as HTMLElement).style.visibility = "";
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
