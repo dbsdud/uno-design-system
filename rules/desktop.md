@@ -26,7 +26,7 @@
 360px 너비(S9)와 44px 터치 크기(B2)는 휴대폰의 기준이라 쓰지 않는다. 대신 창마다 가장 작아질 수 있는 크기를 찾는다.
 
 **크기 찾기.** 창은 두 곳에서 만들어지므로 둘 다 확인하고, 창마다 크기와 `파일:줄`을 적는다.
-- 설정 파일: `tauri.conf.json`의 `app.windows`. `tauri.windows.conf.json`처럼 운영체제별 파일이 있으면 그 값이 덮어쓴다
+- 설정 파일: `tauri.conf.json`의 `app.windows`. `tauri.windows.conf.json`처럼 운영체제별 파일에 `app.windows`가 있으면 그 운영체제에서는 창 목록이 통째로 바뀐다
 - 코드: Rust의 `WebviewWindowBuilder`(`inner_size`, `min_inner_size`, `resizable`)와 화면 코드의 `new WebviewWindow(…)`
 
 | 창 | 판단할 크기 |
