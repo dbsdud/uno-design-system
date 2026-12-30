@@ -17,6 +17,15 @@ test("섞어 만든 바탕 위의 글자도 계산한다", () => {
   expect(f.some((x) => x.includes("--uno-brand-text/--uno-selected"))).toBe(true);
 });
 
+test("반투명 막대의 글자는 뒤에 가장 불리한 색이 와도 4.5:1을 지키고, 옅으면 잡는다", () => {
+  const thin = (percent: number, override = "") => contrastFailures(css.replace("var(--uno-surface) 88%, transparent", `var(--uno-surface) ${percent}%, transparent`), override);
+  expect(thin(83).map((f) => f.replace(/ [\d.]+$/, ""))).toEqual(["light --uno-text-muted/--uno-translucent", "dark --uno-text-muted/--uno-translucent"]);
+  expect(thin(85)).toEqual([]);
+  const green = ":root{--uno-brand-text:light-dark(oklch(0.48 0.13 150), oklch(0.78 0.18 150))}";
+  expect(thin(85, green)).toEqual(["light --uno-brand-text/--uno-translucent 4.35"]); // 기본값이 통과해도 대표색을 바꾸면 달라진다
+  expect(thin(88, green)).toEqual([]);
+});
+
 test("해석할 수 없는 색은 통과시키지 않고 오류를 낸다", () => {
   expect(() => contrastFailures(css, ":root{--uno-brand:tomato}")).toThrow("--uno-brand");
 });

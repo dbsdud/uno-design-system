@@ -24,7 +24,7 @@ const current = (href: string) => (path === href ? "page" : href === "/" && path
     </script>
   </head>
   <body>
-    <header class="top" data-density="compact">
+    <header class="top sticky" data-density="compact" data-translucent>
       <a class="home" href="/" aria-label="uno 디자인 시스템"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M8 6v11a8 8 0 0 0 16 0V6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" /></svg><span>uno 디자인 시스템</span></a>
       <nav aria-label="주요 메뉴">
         {nav.map(([href, label]) => <a href={href} aria-current={current(href)}>{label}</a>)}
@@ -39,7 +39,9 @@ const current = (href: string) => (path === href ? "page" : href === "/" && path
     </header>
     <main><slot /></main>
     <script>
+      import { hideOnScroll } from "../hide-on-scroll";
       const root = document.documentElement;
+      hideOnScroll(document.querySelector<HTMLElement>(".top")!, root);
       const select = document.querySelector<HTMLSelectElement>(".theme select")!;
       select.value = root.dataset.theme ?? "";
       select.addEventListener("change", () => {

@@ -246,6 +246,24 @@ test("사전 글 속 링크는 예시 페이지의 항목으로 이동한다", a
   await expect(page.getByRole("heading", { level: 1 })).toContainText("팝오버");
 });
 
+test("사이트 상단 막대는 초점이 있으면 숨지 않고, 움직임 줄이기에서 바로 숨고, 초점이 옮겨 간 자리를 가리지 않는다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const bar = page.getByRole("banner");
+  const bottom = () => bar.evaluate((el) => el.getBoundingClientRect().bottom);
+  const scroll = (top: number) => page.evaluate((y) => new Promise((done) => { scrollTo(0, y); requestAnimationFrame(() => requestAnimationFrame(done)); }), top);
+  await scroll(600);
+  expect(await bottom()).toBe(0); // 미끄러지는 중이면 0보다 크다
+  await bar.getByRole("link", { name: "기초" }).focus();
+  await scroll(900);
+  expect(await bottom()).toBeGreaterThan(40);
+  const links = page.locator("main li a");
+  await links.nth(40).focus();
+  await links.nth(4).focus(); // 위로 돌아가면 막대가 나타난다
+  await expect.poll(bottom).toBeGreaterThan(40);
+  expect(await links.nth(4).evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(await bottom());
+});
+
 test("360px에서 상단 메뉴와 화면 밝기 선택이 한 줄에 들어간다", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
   await page.goto("/");
