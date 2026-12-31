@@ -3,7 +3,7 @@ type Event = { type?: string; message?: { content?: unknown } };
 
 /** 문제 묶음의 항목. 마지막 묶음 뒤의 맺음말은 제목이나 번호가 없으면 마지막 항목에 붙는다 */
 function problems(text: string, group: string): string[] {
-  const part = text.split(/^##? /m).find((p) => p.replace(/\*/g, "").startsWith(group));
+  const part = text.split(/^##? /m).slice(1).find((p) => p.replace(/\*/g, "").startsWith(group));
   return part?.split(/^(?=(?:#{3,4}|\d+\.|[-*]|\*\*\d+\.) )/m).slice(1) ?? [];
 }
 const LOCATION = /[\w-]+\.(?:css|html|js|rs|json)`?:\d+/;

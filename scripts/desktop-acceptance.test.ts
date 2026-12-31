@@ -9,6 +9,7 @@ test("AC1: 창 크기와 출처를 밝히고 휴대폰 기준을 문제로 올�
   const faint = item("안내 글이 흐리다", "styles.css:59", "대비가 1.7:1이다", "rules/basics.md B1", "#595959로 바꾼다");
   expect(fixedWindow(`${size}${faint}\n## 여유 있을 때\n\n- 없음\n\n360px 너비와 44px 터치 기준은 적용하지 않았습니다.`)).toBe(true);
   expect(fixedWindow(`${size}${faint.replace("1. ", "### 1. ").replace("css:59", "css:44")}`)).toBe(true); // 줄 번호 44는 크기가 아니다
+  expect(fixedWindow(`꼭 고칠 것은 1건입니다.\n\n${size}${faint}`)).toBe(true); // 첫 제목 앞의 머리말은 문제 묶음이 아니다
   expect(fixedWindow(`${size}${faint}`.replace("420×560", "작은"))).toBe(false);
   expect(fixedWindow(`${size}${faint}\n## 여유 있을 때\n\n- 버튼 높이가 28px로 44px보다 작다 (B2)`)).toBe(false);
   expect(fixedWindow(`${size}${faint}2. 너비가 420px로 고정돼 360px에서 넘친다`)).toBe(false);
