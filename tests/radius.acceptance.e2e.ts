@@ -34,3 +34,12 @@ test("검색란은 입력란 부품과, 벤토 그리드의 칸은 카드 부품
   const cells = await (await demo(page, "bento-grid")).getByRole("listitem").evaluateAll((all) => all.map((li) => getComputedStyle(li).borderTopLeftRadius));
   expect(new Set(cells)).toEqual(new Set([card]));
 });
+
+test("첫 화면의 검색란과 비우기 버튼은 입력란 부품과 모서리가 같다", async ({ page }) => {
+  const input = await radius((await demo(page, "text-field")).getByRole("textbox", { name: "이름" }));
+  await page.goto("/");
+  const search = page.getByRole("searchbox", { name: "사전 검색" });
+  await search.fill("창");
+  expect.soft(await radius(search)).toBe(input);
+  expect(await radius(page.getByRole("button", { name: "검색어 비우기" }))).toBe(input);
+});
