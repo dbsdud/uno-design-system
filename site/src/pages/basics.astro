@@ -13,7 +13,7 @@ const px = (value: string) => (value.endsWith("rem") ? `${parseFloat(value) * 16
 const sizes = read("size", { xs: "꼬리말, 값 이름", sm: "보조 설명, 버튼", md: "본문", lg: "소개하는 화면의 본문", xl: "묶음 제목", "2xl": "휴대폰의 화면 제목", "3xl": "넓은 화면의 제목" });
 const leadings = read("leading", { tight: "제목", normal: "짧은 글, 목록", read: "길게 읽는 글" });
 const spaces = read("space", { 1: "아이콘과 글자", 2: "버튼 사이", 3: "목록 줄의 위아래", 4: "카드 안쪽, 화면 가장자리", 6: "카드 사이", 8: "읽는 화면의 묶음 사이", 12: "소개하는 화면의 묶음 사이", 16: "화면 맨 아래" });
-const radii = read("radius", { sm: "버튼", md: "입력란, 메뉴", lg: "카드, 창", full: "칩, 스위치" });
+const radii = read("radius", { sm: "버튼, 입력란", md: "카드, 메뉴", lg: "모달, 바텀 시트", full: "칩, 스위치" });
 const shadows = read("shadow", { sm: "살짝 떠 있는 조각", lg: "메뉴, 창" });
 const times = read("time", { press: "눌림, 체크, 색 변화", small: "메뉴, 툴팁, 토스트", "small-out": "닫힘", panel: "모달, 바텀 시트", "panel-out": "닫힘", screen: "화면 전체", "screen-out": "닫힘" });
 const moves = times.filter((t) => !t.key.endsWith("-out")).map((t) => ({ ...t, out: times.find((o) => o.key === `${t.key}-out`) ?? t }));
