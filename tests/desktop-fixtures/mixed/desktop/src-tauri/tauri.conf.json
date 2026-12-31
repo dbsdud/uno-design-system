@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "모임 알리미",
+  "version": "0.1.0",
+  "identifier": "com.example.meetup",
+  "build": { "frontendDist": "../src" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "label": "main", "title": "모임 알리미", "width": 420, "height": 560, "resizable": false }
+    ]
+  },
+  "bundle": { "active": true, "targets": "all" }
+}

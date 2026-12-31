@@ -25,7 +25,7 @@ Claude Code에서 말로 요청한다.
 
 ## 구성
 
-- `rules/`: 판단 규칙
+- `rules/`: 판단 규칙. `desktop.md`는 Tauri 데스크톱 앱의 화면일 때만 읽는다
 - `dictionary/`: 요소와 움직임 사전
 - `components/`: 복사해 쓰는 React 부품
 - `trends/`: 채택한 유행과 이유. 지켜보는 후보는 `트렌드` 라벨이 붙은 이슈에 있다
