@@ -57,12 +57,12 @@ if (missing.length) throw new Error(`미리보기가 없거나 사전에 없는 
 <style>
   .lead { margin: var(--uno-space-2) 0 var(--uno-space-6); color: var(--uno-text-muted); }
   search { position: relative; display: block; }
-  .empty { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: var(--uno-touch); height: var(--uno-touch); padding: 0; border: 0; border-radius: var(--uno-radius-md); background: transparent; color: var(--uno-text-muted); cursor: pointer; }
+  .empty { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: var(--uno-touch); height: var(--uno-touch); padding: 0; border: 0; border-radius: var(--uno-radius-sm); background: transparent; color: var(--uno-text-muted); cursor: pointer; }
   .empty[hidden] { display: none; }
   .lens { position: absolute; top: 15px; left: 14px; width: 22px; height: 22px; fill: none; stroke: var(--uno-text-muted); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
   .empty svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   input::-webkit-search-cancel-button { display: none; } /* 브라우저마다 다르게 생겨 직접 만든 버튼을 쓴다 */
-  input { appearance: none; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 0 var(--uno-space-12); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-md); background: var(--uno-surface); color: inherit; font: var(--uno-size-lg) var(--uno-font); }
+  input { appearance: none; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 0 var(--uno-space-12); border: 1px solid var(--uno-control-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: inherit; font: var(--uno-size-lg) var(--uno-font); }
   input::placeholder { color: var(--uno-text-muted); opacity: 1; }
   .none:not(:empty) { margin: var(--uno-space-8) 0 var(--uno-space-3); }
   .clear { min-height: var(--uno-touch); padding: 0 var(--uno-space-4); border: 1px solid var(--uno-line); border-radius: var(--uno-radius-sm); background: var(--uno-surface); color: inherit; font: 600 var(--uno-size-sm) var(--uno-font); cursor: pointer; }
