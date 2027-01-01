@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import { Button } from "../../../components/button";
-import { TextField } from "../../../components/text-field";
+import { Button } from "../../../uno-design/components/button";
+import { TextField } from "../../../uno-design/components/text-field";
 import s from "./demos.module.css";
 import { flip, Icon, ms, reduced, useWork } from "./util";
 

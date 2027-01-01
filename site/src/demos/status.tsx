@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../../../components/button";
+import { Button } from "../../../uno-design/components/button";
 import s from "./demos.module.css";
 import { Icon } from "./util";
 

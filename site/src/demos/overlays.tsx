@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { BottomSheet } from "../../../components/bottom-sheet";
-import { Button } from "../../../components/button";
-import { closeOnMove, place } from "../../../components/place";
-import { toast, Toaster } from "../../../components/toast";
-import { useDialog } from "../../../components/use-dialog";
+import { BottomSheet } from "../../../uno-design/components/bottom-sheet";
+import { Button } from "../../../uno-design/components/button";
+import { closeOnMove, place } from "../../../uno-design/components/place";
+import { toast, Toaster } from "../../../uno-design/components/toast";
+import { useDialog } from "../../../uno-design/components/use-dialog";
 import s from "./demos.module.css";
 import { Icon, type IconName } from "./util";
 

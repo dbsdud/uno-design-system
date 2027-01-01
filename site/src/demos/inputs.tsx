@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
-import { Button } from "../../../components/button";
-import { Chip } from "../../../components/chip";
-import { DatePicker } from "../../../components/date-picker";
-import { DateRangePicker } from "../../../components/date-range-picker";
-import { weekday } from "../../../components/dates";
-import { Modal } from "../../../components/modal";
-import { Select as SelectField } from "../../../components/select";
-import { SuggestedInput } from "../../../components/suggested-input";
-import { Slider as SliderField } from "../../../components/slider";
+import { Button } from "../../../uno-design/components/button";
+import { Chip } from "../../../uno-design/components/chip";
+import { DatePicker } from "../../../uno-design/components/date-picker";
+import { DateRangePicker } from "../../../uno-design/components/date-range-picker";
+import { weekday } from "../../../uno-design/components/dates";
+import { Modal } from "../../../uno-design/components/modal";
+import { Select as SelectField } from "../../../uno-design/components/select";
+import { SuggestedInput } from "../../../uno-design/components/suggested-input";
+import { Slider as SliderField } from "../../../uno-design/components/slider";
 import s from "./demos.module.css";
 import { flip, Icon } from "./util";
 

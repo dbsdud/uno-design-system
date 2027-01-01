@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { toast, Toaster } from "../../../components/toast";
+import { toast, Toaster } from "../../../uno-design/components/toast";
 import s from "./demos.module.css";
 import { Icon } from "./util";
 

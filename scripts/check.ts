@@ -192,7 +192,7 @@ export function projectCss(markdown: string): string {
 }
 
 if (import.meta.main) {
-  const root = new URL("../", import.meta.url).pathname;
+  const root = new URL("../uno-design/", import.meta.url).pathname;
   const read = async (pattern: string) => {
     const paths = [...new Bun.Glob(pattern).scanSync(root)].sort();
     return Object.fromEntries(await Promise.all(paths.map(async (p) => [p, await Bun.file(root + p).text()] as const)));
@@ -208,7 +208,7 @@ if (import.meta.main) {
     ),
     ...entryFailures(entries),
     ...trendFailures(trends),
-    ...demoFailures(Object.keys(entries).map((p) => posix.basename(p, ".md")), await Bun.file(`${root}site/src/demos/index.ts`).text()),
+    ...demoFailures(Object.keys(entries).map((p) => posix.basename(p, ".md")), await Bun.file(`${root}../site/src/demos/index.ts`).text()),
     ...rawValueFailures(await read("components/*.css")),
     ...linkFailures({ ...entries, ...trends, ...projects, ...(await read("rules/*.md")), ...(await read("SKILL.md")) }, (p) => existsSync(root + p)),
   ];

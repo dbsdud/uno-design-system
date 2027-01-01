@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { BottomSheet } from "../../../components/bottom-sheet";
-import { Button } from "../../../components/button";
-import { Card } from "../../../components/card";
-import { DropdownMenu } from "../../../components/dropdown-menu";
-import { EmptyState } from "../../../components/empty-state";
-import { Modal } from "../../../components/modal";
-import { Skeleton } from "../../../components/skeleton";
-import { Tabs } from "../../../components/tabs";
-import { TextField } from "../../../components/text-field";
-import { toast, Toaster } from "../../../components/toast";
+import { BottomSheet } from "../../../uno-design/components/bottom-sheet";
+import { Button } from "../../../uno-design/components/button";
+import { Card } from "../../../uno-design/components/card";
+import { DropdownMenu } from "../../../uno-design/components/dropdown-menu";
+import { EmptyState } from "../../../uno-design/components/empty-state";
+import { Modal } from "../../../uno-design/components/modal";
+import { Skeleton } from "../../../uno-design/components/skeleton";
+import { Tabs } from "../../../uno-design/components/tabs";
+import { TextField } from "../../../uno-design/components/text-field";
+import { toast, Toaster } from "../../../uno-design/components/toast";
 import s from "./demos.module.css";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

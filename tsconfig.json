@@ -13,6 +13,6 @@
     "skipLibCheck": true,
     "types": ["bun", "astro/client"]
   },
-  "include": ["components", "site/src/**/*.ts", "site/src/**/*.tsx", "scripts", "tests/*.ts", "playwright.config.ts"],
+  "include": ["uno-design/components", "site/src/**/*.ts", "site/src/**/*.tsx", "scripts", "tests/*.ts", "playwright.config.ts"],
   "exclude": ["site/src/content.config.ts"]
 }

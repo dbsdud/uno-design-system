@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { Button } from "../../../components/button";
-import { rubberband } from "../../../components/drag";
-import { useDialog } from "../../../components/use-dialog";
+import { Button } from "../../../uno-design/components/button";
+import { rubberband } from "../../../uno-design/components/drag";
+import { useDialog } from "../../../uno-design/components/use-dialog";
 import s from "./demos.module.css";
 import { Icon } from "./util";
 
