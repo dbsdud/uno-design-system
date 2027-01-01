@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/hwang-uno/uno-design-system/compare/v1.4.1...v1.5.0) (2027-01-01)
+
+
+### Features
+
+* Tauri 데스크톱 앱 화면 기준 추가 ([#59](https://github.com/hwang-uno/uno-design-system/issues/59)) ([#62](https://github.com/hwang-uno/uno-design-system/issues/62)) ([0325f8f](https://github.com/hwang-uno/uno-design-system/commit/0325f8fd4fbcadf4b43fecce99848441319a844f))
+* 떠 있는 막대에 반투명을 고를 수 있고 사이트 상단 막대에 적용 ([#18](https://github.com/hwang-uno/uno-design-system/issues/18)) ([#60](https://github.com/hwang-uno/uno-design-system/issues/60)) ([065eafd](https://github.com/hwang-uno/uno-design-system/commit/065eafdb9d56449b8c6f8dc38586fcb234ce32a2))
+
+
+### Bug Fixes
+
+* 기초 화면의 모서리 설명과 검색란·벤토 그리드의 모서리를 부품 기준으로 수정 ([#63](https://github.com/hwang-uno/uno-design-system/issues/63)) ([#64](https://github.com/hwang-uno/uno-design-system/issues/64)) ([119c142](https://github.com/hwang-uno/uno-design-system/commit/119c1428f7a39bb2bc412ecc197b274a6489dbbe))
+
 ## [1.4.1](https://github.com/dbsdud/uno-design-system/compare/v1.4.0...v1.4.1) (2026-12-29)
 
 
