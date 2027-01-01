@@ -6,7 +6,7 @@ const root = new URL("../../", import.meta.url).pathname;
 const dir = `${tmpdir()}/uno-copy-fixture`;
 await $`mkdir -p ${dir} && rm -rf ${dir}/app ${dir}/uno ${dir}/.next && mkdir ${dir}/uno`;
 await $`cp -R ${root}tests/next-fixture/app ${root}tests/next-fixture/package.json ${dir}/`;
-await $`cp -R ${root}components ${root}tokens/uno.css ${dir}/uno/`;
+await $`cp -R ${root}uno-design/components ${root}uno-design/tokens/uno.css ${dir}/uno/`;
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
 await $`pnpm install --ignore-workspace --prefer-offline && pnpm exec next build`.cwd(dir).env(env);
 await $`pnpm exec next start -p 4402`.cwd(dir).env(env);

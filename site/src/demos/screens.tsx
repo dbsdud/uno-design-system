@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Button } from "../../../components/button";
-import { Chip } from "../../../components/chip";
+import { Button } from "../../../uno-design/components/button";
+import { Chip } from "../../../uno-design/components/chip";
 import { hideOnScroll } from "../hide-on-scroll";
 import s from "./demos.module.css";
 import { Icon, type IconName } from "./util";

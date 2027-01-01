@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { addValues } from "../components/suggested-values";
+import { addValues } from "../uno-design/components/suggested-values";
 
 const suggestions = [{ value: "restaurant", label: "맛집" }, { value: "여행", label: "여행" }];
 

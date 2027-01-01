@@ -2,7 +2,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const total = readdirSync(new URL("../dictionary", import.meta.url)).filter((f) => f.endsWith(".md")).length;
+const total = readdirSync(new URL("../uno-design/dictionary", import.meta.url)).filter((f) => f.endsWith(".md")).length;
 
 test("첫 화면의 모든 항목에 미리보기 그림이 있다", async ({ page }) => {
   await page.goto("/");

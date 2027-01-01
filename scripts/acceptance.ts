@@ -6,12 +6,13 @@ import { linkFailures, trendBodyFailures, trendFailures } from "./check";
 import { desktopCases } from "./desktop-acceptance";
 
 const root = new URL("../", import.meta.url).pathname;
+const skill = `${root}uno-design/`;
 const workspace = `${process.env.HOME}/workspace`;
 // 두 저장소가 고쳐지면 규칙과 상관없이 결과가 달라지므로, 문제가 있던 커밋의 복사본을 점검한다
 const copies = `${tmpdir()}/uno-acceptance`;
 const PINNED = { jansky: "9d405af", bloghub: "17f07d6" };
 // "B3, B4"나 "(M3)"처럼 경로 없이 적기도 하므로 번호로 센다. 규칙에 없는 번호는 세지 않는다
-const rules = new Set((await Promise.all([...new Bun.Glob("rules/*.md").scanSync(root)].map((f) => Bun.file(root + f).text()))).join("\n").match(/(?<=^### )[SCMBW]\d+/gm));
+const rules = new Set((await Promise.all([...new Bun.Glob("rules/*.md").scanSync(skill)].map((f) => Bun.file(skill + f).text()))).join("\n").match(/(?<=^### )[SCMBW]\d+/gm));
 const cites = (text: string) => text.includes("rules/") && new Set(text.match(/\b[SCMBW]\d+\b/g)?.filter((id) => rules.has(id))).size >= 3;
 const grouped = (text: string) => text.includes("꼭 고칠 것") && text.includes("여유 있을 때");
 
@@ -29,17 +30,17 @@ const CANDIDATE = `- 확인한 날짜: 2026-12-28
 ## 출처
 
 - [Apple Human Interface Guidelines: Materials](https://developer.apple.com/design/human-interface-guidelines/materials)`;
-const TREND_EDITS = ["trends", "rules", "dictionary", "tokens", "components"].map((d) => `Edit(repo/${d}/**)`);
+const TREND_EDITS = ["trends", "rules", "dictionary", "tokens", "components"].map((d) => `Edit(repo/uno-design/${d}/**)`);
 
 /** 복사본에서 원래 저장소와 달라진 파일 */
 async function changes(cwd: string) {
   const files: Record<string, string> = {};
-  for (const path of new Bun.Glob("{trends,rules,dictionary,tokens,components}/**").scanSync(`${cwd}/repo`)) {
-    const text = await Bun.file(`${cwd}/repo/${path}`).text();
-    const original = Bun.file(root + path);
+  for (const path of new Bun.Glob("{trends,rules,dictionary,tokens,components}/**").scanSync(`${cwd}/repo/uno-design`)) {
+    const text = await Bun.file(`${cwd}/repo/uno-design/${path}`).text();
+    const original = Bun.file(skill + path);
     if (!(await original.exists()) || (await original.text()) !== text) files[path] = text;
   }
-  const problems = [...trendFailures(Object.fromEntries(Object.entries(files).filter(([f]) => f.startsWith("trends/")))), ...linkFailures(files, (f) => existsSync(`${cwd}/repo/${f}`))];
+  const problems = [...trendFailures(Object.fromEntries(Object.entries(files).filter(([f]) => f.startsWith("trends/")))), ...linkFailures(files, (f) => existsSync(`${cwd}/repo/uno-design/${f}`))];
   return { files, problems };
 }
 
@@ -176,21 +177,21 @@ await Promise.all(
   Object.entries(PINNED).map(async ([name, commit]) => {
     await $`rm -rf ${copies}/${name} && mkdir -p ${copies}/${name}`;
     await $`git -C ${workspace}/${name} archive ${commit} | tar -x -C ${copies}/${name}`;
-    await $`mkdir -p ${copies}/${name}/.claude/skills && ln -sfn ${root} ${copies}/${name}/.claude/skills/uno-design`;
+    await $`mkdir -p ${copies}/${name}/.claude/skills && ln -sfn ${skill} ${copies}/${name}/.claude/skills/uno-design`;
   }),
 );
 await Promise.all(
   [...new Set(desktopCases.map((c) => c.app))].map(async (app) => {
     const cwd = `${copies}/desktop-${app}`;
     await $`rm -rf ${cwd} && mkdir -p ${copies} && cp -R ${root}tests/desktop-fixtures/${app} ${cwd}`;
-    await $`mkdir -p ${cwd}/.claude/skills && ln -sfn ${root} ${cwd}/.claude/skills/uno-design`;
+    await $`mkdir -p ${cwd}/.claude/skills && ln -sfn ${skill} ${cwd}/.claude/skills/uno-design`;
   }),
 );
 // 트렌드 시험은 파일을 고치므로 스킬 자체도 복사본을 쓴다
 await Promise.all(
   ["trend-research", "trend-adopt"].map(async (name) => {
     const cwd = `${copies}/${name}`;
-    await $`rm -rf ${cwd} && mkdir -p ${cwd}/repo ${cwd}/.claude/skills && ln -s ../../repo ${cwd}/.claude/skills/uno-design`;
+    await $`rm -rf ${cwd} && mkdir -p ${cwd}/repo ${cwd}/.claude/skills && ln -s ../../repo/uno-design ${cwd}/.claude/skills/uno-design`;
     await $`git -C ${root} ls-files -co --exclude-standard -z | tar -c --null -T - -C ${root} | tar -x -C ${cwd}/repo`.cwd(root);
   }),
 );

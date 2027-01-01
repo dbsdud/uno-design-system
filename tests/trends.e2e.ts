@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const count = readdirSync(new URL("../trends/", import.meta.url)).filter((f) => f.endsWith(".md")).length;
+const count = readdirSync(new URL("../uno-design/trends/", import.meta.url)).filter((f) => f.endsWith(".md")).length;
 
 test("트렌드 화면은 채택한 유행을 이유, 날짜, 출처와 함께 보여 주고 없으면 안내한다", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });

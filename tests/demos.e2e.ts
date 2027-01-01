@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const ids = readdirSync(new URL("../dictionary/", import.meta.url)).map((f) => f.replace(".md", ""));
+const ids = readdirSync(new URL("../uno-design/dictionary/", import.meta.url)).map((f) => f.replace(".md", ""));
 const GROUPS = 4; // 동시에 나눠 돌린다
 
 for (let group = 0; group < GROUPS; group++) {

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { addDays, addMonths, countDays, dateProblem, firstWeekday, monthCells, parseDate, rangeProblem } from "../components/dates";
+import { addDays, addMonths, countDays, dateProblem, firstWeekday, monthCells, parseDate, rangeProblem } from "../uno-design/components/dates";
 
 test("여러 모양으로 쓴 날짜를 같은 날짜로 읽는다", () => {
   for (const text of ["2026-12-29", "20261229", "2026.12.29", " 2026. 12. 29. ", "2026/12/29", "2026년 12월 29일"]) expect(parseDate(text)).toBe("2026-12-29");

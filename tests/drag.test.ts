@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { project, release, rubberband, unrubberband } from "../components/drag";
+import { project, release, rubberband, unrubberband } from "../uno-design/components/drag";
 
 const height = 400;
 

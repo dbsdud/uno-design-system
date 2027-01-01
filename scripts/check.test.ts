@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { textContrast, contrastFailures, demoFailures, entryFailures, linkFailures, overrideFailures, projectCss, rawValueFailures, trendFailures } from "./check";
 
-const css = await Bun.file(new URL("../tokens/uno.css", import.meta.url)).text();
+const css = await Bun.file(new URL("../uno-design/tokens/uno.css", import.meta.url)).text();
 
 test("기본값은 밝은 화면과 어두운 화면 모두 4.5:1 이상", () => {
   expect(contrastFailures(css)).toEqual([]);

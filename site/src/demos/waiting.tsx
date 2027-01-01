@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "../../../components/button";
-import { Skeleton } from "../../../components/skeleton";
+import { Button } from "../../../uno-design/components/button";
+import { Skeleton } from "../../../uno-design/components/skeleton";
 import s from "./demos.module.css";
 import { useWork } from "./util";
 
