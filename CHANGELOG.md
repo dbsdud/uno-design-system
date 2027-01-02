@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/hwang-uno/uno-design-system/compare/v1.5.0...v1.6.0) (2027-01-02)
+
+
+### Features
+
+* AI 티 제거 요청에서 unslop을 점검 목록으로만 사용 ([#69](https://github.com/hwang-uno/uno-design-system/issues/69)) ([#70](https://github.com/hwang-uno/uno-design-system/issues/70)) ([4831d5a](https://github.com/hwang-uno/uno-design-system/commit/4831d5a47cdfdbbfd7fa85f447d5bbc2220c24fc))
+* uno-design을 Claude Code 플러그인으로 설치 ([#4](https://github.com/hwang-uno/uno-design-system/issues/4)) ([#66](https://github.com/hwang-uno/uno-design-system/issues/66)) ([b57bb0f](https://github.com/hwang-uno/uno-design-system/commit/b57bb0fed6c692240fc215875f8d03ec45f1933c))
+
 ## [1.5.0](https://github.com/hwang-uno/uno-design-system/compare/v1.4.1...v1.5.0) (2027-01-01)
 
 
