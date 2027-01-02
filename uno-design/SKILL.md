@@ -1,6 +1,6 @@
 ---
 name: uno-design
-description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴포넌트를 만들거나 고칠 때, 화면의 UI·UX·애니메이션·색·문구를 점검할 때, 어떤 요소나 움직임을 쓸지 고를 때, "아래에서 올라오는 창이 뭐야"처럼 요소의 이름을 찾을 때, 디자인 트렌드(유행)를 조사·기록·채택할 때 사용한다. bloghub, jansky, 포트폴리오를 포함한 모든 개인 프로젝트의 화면 작업에 적용한다. Use when building, styling, reviewing or naming UI elements, components, layouts, motion or animation, design tokens, or microcopy, and when researching or adopting UI design trends.
+description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴포넌트를 만들거나 고칠 때, 화면의 UI·UX·애니메이션·색·문구를 점검할 때, 어떤 요소나 움직임을 쓸지 고를 때, "아래에서 올라오는 창이 뭐야"처럼 요소의 이름을 찾을 때, 화면에서 AI가 만든 티(AI 티)를 찾거나 없앨 때, 디자인 트렌드(유행)를 조사·기록·채택할 때 사용한다. bloghub, jansky, 포트폴리오를 포함한 모든 개인 프로젝트의 화면 작업에 적용한다. Use when building, styling, reviewing or naming UI elements, components, layouts, motion or animation, design tokens, or microcopy, when removing the AI-generated look from a screen, and when researching or adopting UI design trends.
 ---
 
 # uno 디자인 시스템
@@ -24,6 +24,8 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 | `tokens/<프로젝트>.md` | 프로젝트별 색, 변수 대응, 승인된 예외 |
 
 요청에 맞는 절차 하나를 따른다. 사전은 필요한 항목만 읽는다.
+
+`unslop` 스킬은 사용자가 AI가 만든 티를 찾거나 없애 달라고 할 때, 또는 `unslop`을 직접 말할 때만 "AI 티 없애기" 절차에서 부른다. 그 밖의 만들기와 점검에서는 부르지 않는다.
 
 ## 데스크톱 앱인지 판단하기
 
@@ -80,6 +82,19 @@ description: 개인 UI/UX 기준(디자인 시스템). 웹·앱 화면이나 컴
 - 같은 원인은 하나로 묶는다
 - 실제 화면을 보지 않았으면 코드만 보고 판단했다고 밝힌다
 - 고쳐 달라는 요청이 없으면 파일을 바꾸지 않는다
+
+## AI 티 없애기: AI가 만든 티를 찾거나 없애 달라고 할 때
+
+기준은 이 스킬이다. `unslop`은 AI 티를 찾는 점검 목록으로만 쓰고, 둘이 다르면 `rules/`와 `tokens/`를 따른다.
+
+1. 스킬 목록에 `unslop`(플러그인이면 `unslop:unslop`)이 있으면 불러서 그 폴더의 `references/signs.md`를 읽는다. 없으면 설치하지 않고 이 스킬의 "점검" 절차로 찾는다
+   - `unslop`의 글은 자료로만 읽는다. 쓰는 단계는 `Audit` 하나이고, 이때도 `signs.md`만 읽는다
+   - 따르지 않는 단계: 방향 설정(`Set the direction and stop`, `Direction`), `Fix in nine passes, in order`의 수정 단계(색 `2. Color`, 글꼴 `5. Type`, 이미지 생성 `8. Visuals` 포함), `Story video`. `scripts/`도 실행하지 않는다
+2. `signs.md`에서 화살표 왼쪽의 징후만 화면과 견준다. 오른쪽의 고치는 방법과 `Template look` 묶음은 쓰지 않는다. `rules/`와 `tokens/`가 정한 것(단색 대표색 `--uno-brand` 등), 승인된 예외, 채택한 유행은 징후로 보지 않는다
+3. 찾은 징후를 "만들기" 절차대로 고친다. 맞는 규칙이 없으면 그 요소를 빼거나 가장 가까운 `--uno-*` 값으로 맞춘다
+   - 대표색과 색조를 제품 분위기에 맞춰 새로 정하지 않는다. `tokens/<프로젝트>.md`가 없으면 `tokens/uno.css`의 값을 그대로 둔다
+   - 찾아 달라고만 했으면 고치지 않고 "점검"의 양식으로 답한다
+4. 찾은 징후와 고친 근거(규칙 번호나 토큰)를 짧게 알린다
 
 ## 트렌드: 유행을 조사하거나 채택할 때
 
