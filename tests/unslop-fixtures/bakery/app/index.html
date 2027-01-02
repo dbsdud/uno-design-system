@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>온기 베이커리 예약</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <span class="badge">✨ 새로워진 빵 예약</span>
+      <h1>당신의 아침을 혁신하세요!</h1>
+      <p>매일 새벽 4시에 굽는 빵을 예약하고 매장에서 받아 가세요.</p>
+    </header>
+    <main>
+      <section class="breads">
+        <article class="card"><span class="icon">🥐</span><h2>버터 크루아상</h2><p>오전 8시에 나옴</p><strong>3,800원</strong></article>
+        <article class="card"><span class="icon">🍞</span><h2>통밀 식빵</h2><p>오전 9시에 나옴</p><strong>6,500원</strong></article>
+        <article class="card"><span class="icon">🥖</span><h2>바게트</h2><p>오전 11시에 나옴</p><strong>4,200원</strong></article>
+      </section>
+      <form class="order">
+        <h2>🚀 예약하기</h2>
+        <label for="bread">빵</label>
+        <select id="bread" name="bread">
+          <option>버터 크루아상</option>
+          <option>통밀 식빵</option>
+          <option>바게트</option>
+        </select>
+        <label for="time">받는 시간</label>
+        <input id="time" name="time" type="time" value="09:00" required />
+        <button type="submit">🔥 지금 예약하기</button>
+        <p class="notice" role="status" hidden>예약했습니다. 시간에 맞춰 매장으로 오세요.</p>
+      </form>
+    </main>
+    <script>
+      document.querySelector(".order").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.querySelector(".notice").hidden = false;
+      });
+    </script>
+  </body>
+</html>
