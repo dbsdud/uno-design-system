@@ -1,9 +1,10 @@
-// 이슈 #1, #5, #6, #16, #30, #33, #46, #48, #49, #59의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
+// 이슈 #1, #5, #6, #16, #30, #33, #46, #48, #49, #59, #69의 인수 기준을 실제 Claude로 확인한다. 실행: bun scripts/acceptance.ts [이름...]
 import { existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
 import { linkFailures, trendBodyFailures, trendFailures } from "./check";
 import { desktopCases } from "./desktop-acceptance";
+import { appFiles, UNSLOP, unslopCases } from "./unslop-acceptance";
 
 const root = new URL("../", import.meta.url).pathname;
 const skill = `${root}uno-design/`;
@@ -44,7 +45,7 @@ async function changes(cwd: string) {
   return { files, problems };
 }
 
-type Case = { name: string; cwd: string; target?: string; prompt: string; tools?: string; allow?: string[]; pass: (text: string, events: any[]) => boolean | Promise<boolean> };
+type Case = { name: string; cwd: string; target?: string; prompt: string; tools?: string; allow?: string[]; plugin?: string; pass: (text: string, events: any[]) => boolean | Promise<boolean> };
 const cases: Case[] = [
   {
     name: "ac1",
@@ -171,7 +172,21 @@ const cases: Case[] = [
     },
   },
   ...desktopCases.map(({ app, ...c }) => ({ ...c, cwd: `${copies}/desktop-${app}` })),
+  ...unslopCases.map(({ app, dir, failures, ...c }) => ({
+    ...c,
+    cwd: `${copies}/${dir}`,
+    tools: "Skill,Read,Grep,Glob,Write,Edit", // unslop의 스크립트가 실행되지 않도록 Bash를 주지 않는다
+    allow: ["Edit(app/**)"],
+    plugin: `${copies}/plugins/unslop`,
+    pass: async (_: string, events: any[]) => {
+      const calls = events.flatMap((e) => (Array.isArray(e.message?.content) ? e.message.content : [])).filter((b: any) => b.type === "tool_use" && b.name === "Skill");
+      const problems = failures(await appFiles(`${copies}/${dir}`), events);
+      console.log(`  ${c.name}: 부른 스킬 ${calls.map((b: any) => b.input?.skill).join(" → ") || "없음"}. ${problems.join(", ") || "문제 없음"}`);
+      return !problems.length;
+    },
+  })),
 ];
+const only = process.argv.slice(2);
 
 await Promise.all(
   Object.entries(PINNED).map(async ([name, commit]) => {
@@ -195,9 +210,19 @@ await Promise.all(
     await $`git -C ${root} ls-files -co --exclude-standard -z | tar -c --null -T - -C ${root} | tar -x -C ${cwd}/repo`.cwd(root);
   }),
 );
+// unslop은 외부 저장소의 글이므로 커밋을 고정해 이 저장소 밖에 받는다
+const unslopRuns = unslopCases.filter((c) => !only.length || only.includes(c.name));
+if (unslopRuns.length) {
+  const plugin = `${copies}/plugins/unslop`;
+  await $`rm -rf ${plugin} && git init -q ${plugin} && git -C ${plugin} fetch -q --depth 1 ${UNSLOP.url} ${UNSLOP.commit} && git -C ${plugin} checkout -q ${UNSLOP.commit}`;
+  for (const { app, dir } of unslopRuns) {
+    const cwd = `${copies}/${dir}`;
+    await $`rm -rf ${cwd} && cp -R ${root}tests/unslop-fixtures/${app} ${cwd}`;
+    await $`mkdir -p ${cwd}/.claude/skills && ln -sfn ${skill} ${cwd}/.claude/skills/uno-design`;
+  }
+}
 
 const hash = async (path: string) => Bun.hash(await Bun.file(path).arrayBuffer());
-const only = process.argv.slice(2);
 const READ = "Skill,Read,Grep,Glob"; // 쓰기 도구를 주지 않아 대상 저장소를 바꿀 수 없다
 // 설치된 스킬이 아니라 이 폴더의 스킬을 시험하도록 사용자 설정을 빼고 프로젝트 설정만 읽는다
 const { CLAUDECODE: _, ...env } = process.env;
@@ -211,7 +236,7 @@ const results = await Promise.all(
       const before = target && (await hash(target));
       const started = performance.now();
       const run = Bun.spawn(
-        ["claude", "-p", c.prompt, "--setting-sources", "project", "--tools", c.tools ?? READ, "--allowedTools", [READ, ...(c.allow ?? [])].join(","), "--strict-mcp-config", "--no-session-persistence", "--output-format", "stream-json", "--verbose"],
+        ["claude", "-p", c.prompt, "--setting-sources", "project", "--tools", c.tools ?? READ, "--allowedTools", [READ, ...(c.allow ?? [])].join(","), "--strict-mcp-config", "--no-session-persistence", "--output-format", "stream-json", "--verbose", ...(c.plugin ? ["--plugin-dir", c.plugin] : [])],
         { cwd: c.cwd, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" },
       );
       const [stream, error, code] = await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text(), run.exited]);
@@ -222,6 +247,7 @@ const results = await Promise.all(
         e.message?.content?.some?.((b: any) => b.type === "tool_use" && b.name === "Skill" && b.input?.skill === "uno-design"),
       );
       await Bun.write(`${root}.local/acceptance/${c.name}.md`, text);
+      if (c.plugin) await Bun.write(`${root}.local/acceptance/${c.name}.jsonl`, stream); // 다시 실행하지 않고 판정을 확인할 수 있게 남긴다
       const unchanged = !target || before === (await hash(target));
       const ok = code === 0 && usedSkill && unchanged && (await c.pass(text, events));
       console.log(`${ok ? "통과" : "실패"} ${c.name} ${Math.round((performance.now() - started) / 1000)}초${usedSkill ? "" : " (스킬을 부르지 않음)"}${unchanged ? "" : " (대상 파일이 바뀜)"}${code ? ` 종료 코드 ${code}: ${error.slice(0, 300)}` : ""}`);
